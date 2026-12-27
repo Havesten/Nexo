@@ -89,6 +89,8 @@ public sealed partial class InstanceService
             }
         };
         ct.ThrowIfCancellationRequested();
-        return launcher.BuildProcess(effective, options);
+        var process = launcher.BuildProcess(effective, options);
+        if (compatibility.JavaWrapper) JavaLaunchBootstrap.EncodeGameProcess(process.StartInfo);
+        return process;
     }
 }

@@ -54,10 +54,8 @@ public sealed partial class MainWindowViewModel : ObservableObject
         new("SQLitePCLRaw", "https://github.com/ericsink/SQLitePCL.raw"),
         new("SQLite3 Multiple Ciphers", "https://github.com/utelle/SQLite3MultipleCiphers"),
         new("Mesa Loader Windows", "https://github.com/HMCL-dev/mesa-loader-windows"),
-        new("B Launcher", "https://github.com/bi-software/b-launcher"),
-        new("Java Launch Wrapper", "https://github.com/00ll00/java_launch_wrapper"),
+        new("ASM", "https://gitlab.ow2.org/asm/asm"),
         new("LegacyFix", "https://github.com/betacraftuk/legacyfix"),
-        new("LWJGL Unsafe Agent", "https://github.com/HMCL-dev/lwjgl-unsafe-agent"),
     ];
 
 

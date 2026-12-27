@@ -32,24 +32,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Launch tips
+## ASM
 
-The bundled Chinese and English game tips are selected from the local community launcher's `Resources/hints` files. Launcher-specific announcements and links are omitted. Copyright 2025 PCL Community. See [Apache License 2.0](APACHE-2.0.txt) for the license terms.
+Nexo's game compatibility agent uses [ASM 9.9.1](https://gitlab.ow2.org/asm/asm) (BSD-3-Clause, copyright 2000–2011 INRIA and France Telecom) to read and write Java class files. The license is in [asm-LICENSE.txt](Nexo.Core/LaunchAssets/asm-LICENSE.txt) and in the JAR. The build script pins the ASM source and relocates its package to avoid conflicts with game mods.
 
-## Version icons
+## LegacyFix
 
-The version selector uses the existing PCLCE block and loader images from this repository.
-Minecraft and the respective loader names and artwork belong to their respective owners.
-
-## Game compatibility helper
-
-- **B Launcher agent 1.0.0** (MIT, copyright 2026 cubk), selected classes from [B Launcher](https://github.com/bi-software/b-launcher), including its relocated **ASM 9.11.1** (BSD-3-Clause). The two licenses are in `Nexo.Core/LaunchAssets/game-fix-LICENSE.txt` and the JAR. Nexo replaces the entry point and callback dispatcher. The adapter accepts only the local appearance, old keyboard input and logging protection options. Build instructions and the pinned upstream digest are in `scripts/GameFix/Build.ps1`.
-
-## Unmodified Java launch helpers
-
-The following programs run separately in the game JVM. Their license texts
-are in the launcher resources and are extracted alongside each program when used.
-
-- **Java Launch Wrapper 1.4.3**, copyright 2022 00ll00 (MIT), [source](https://github.com/00ll00/java_launch_wrapper/tree/v1.4).
-- **LegacyFix 2.0-20260502**, copyright betacraftuk (GPL-3.0), [corresponding source and build files](https://github.com/betacraftuk/legacyfix/tree/a102538b33d9bbcbdeec43cfbab96a70b0fc4a5c), [source archive](https://github.com/betacraftuk/legacyfix/archive/a102538b33d9bbcbdeec43cfbab96a70b0fc4a5c.zip).
-- **LWJGL Unsafe Agent**, copyright HMCL-dev (Apache-2.0), [source](https://github.com/HMCL-dev/lwjgl-unsafe-agent).
+**LegacyFix 2.0-20260502**, copyright betacraftuk (GPL-3.0), runs in the JVM for early Minecraft versions. See the [corresponding source and build files](https://github.com/betacraftuk/legacyfix/tree/a102538b33d9bbcbdeec43cfbab96a70b0fc4a5c) or the [source archive](https://github.com/betacraftuk/legacyfix/archive/a102538b33d9bbcbdeec43cfbab96a70b0fc4a5c.zip).

@@ -134,7 +134,7 @@ public sealed partial class NexoCoreTests
     {
         var info = LoaderInstallerProcess.Create(new JavaRuntimeInfo("java.exe", "", 8, "", "", false),
             _tempRoot, new NetworkSettings(ProxyMode.Custom, proxy, ProxyUsername: "private-user", ProxyPassword: "private-password"));
-        LoaderInstallerProcess.AddBridge(info, "helper path.jar", "installer path.jar", "wrapper.jar");
+        LoaderInstallerProcess.AddBridge(info, "helper path.jar", "installer path.jar");
         Assert.Contains(expected, info.ArgumentList);
         Assert.Contains("helper path.jar" + Path.PathSeparator + "installer path.jar", info.ArgumentList);
         Assert.DoesNotContain(info.ArgumentList, arg => arg.Contains("private-"));

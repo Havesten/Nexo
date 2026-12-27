@@ -55,12 +55,13 @@ internal readonly record struct LaunchCompatibility(
 
         var legacy = !global.DisableLegacyFix && !setup.DisableLegacyFix &&
             release.Year > 2000 && release < new DateTime(2013, 6, 25);
-        var wrapper = !global.DisableJavaWrapper && !setup.DisableJavaWrapper && OperatingSystem.IsWindows()
+        // LegacyFix inspects the original main class and needs the game classpath in premain.
+        var wrapper = !legacy && !global.DisableJavaWrapper && !setup.DisableJavaWrapper && OperatingSystem.IsWindows()
             && Encoding.Default.CodePage == 65001 && RuntimeInformation.OSArchitecture != Architecture.Arm64
             && java.Architecture.ToLowerInvariant() is not ("arm64" or "aarch64");
         var debug = !setup.UseDebugLog4j ? null :
             release.Year is > 2000 and < 2017 ? LaunchAssets.LegacyDebugConfig : LaunchAssets.DebugConfig;
-        return new(legacy, legacy && release < new DateTime(2011, 5, 25), lwjgl == "3.4.1", wrapper, debug);
+        return new(legacy, legacy && release < new DateTime(2011, 5, 25), lwjgl == "3.4.1" && java.MajorVersion >= 9, wrapper, debug);
     }
 
     /// <summary>Adjust a private process profile only. The installed version and its parents remain reusable.</summary>
@@ -89,9 +90,10 @@ internal readonly record struct LaunchCompatibility(
         }
         if (LwjglAgent)
         {
-            var agent = await LaunchAssets.EnsureAsync(LaunchAssets.LwjglAgent, ct).ConfigureAwait(false);
-            if (!Has("-javaagent:" + agent)) jvm.Insert(0, new MArgument("-javaagent:" + agent));
-            Prepend(agent);
+            var agent = await LaunchAssets.EnsureAsync(LaunchAssets.GameFix, ct).ConfigureAwait(false);
+            if (agent.Contains('=')) throw new InvalidDataException("启动器数据目录不能包含等号。");
+            if (!Has("-javaagent:" + agent + "=lwjgl")) jvm.Insert(0, new MArgument("-javaagent:" + agent + "=lwjgl"));
+            jvm.Add(new MArgument("--add-exports=java.base/jdk.internal.misc=org.lwjgl,ALL-UNNAMED"));
         }
 
         if (!string.IsNullOrWhiteSpace(setup.ExtraClasspath))
@@ -119,8 +121,10 @@ internal readonly record struct LaunchCompatibility(
             var main = version.GetInheritedProperty(v => v.MainClass);
             if (string.IsNullOrWhiteSpace(main)) throw new InvalidDataException("游戏缺少启动入口类。");
             if (java.MajorVersion >= 9)
+            {
+                jvm.Add(new MArgument(JavaLaunchBootstrap.OpenLoader));
                 jvm.Add(new MArgument(["--add-exports", "cpw.mods.bootstraplauncher/cpw.mods.bootstraplauncher=ALL-UNNAMED"]));
-            jvm.Add(new MArgument("-Doolloo.jlw.tmpdir=" + Path.GetDirectoryName(wrapper)));
+            }
             // CmlLib appends memory, logging and native JVM arguments after ExtraJvmArguments.
             // Using the main-class slot keeps -jar after all of them, including for inherited versions.
             var child = Editable();

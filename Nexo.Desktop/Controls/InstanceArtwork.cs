@@ -1,6 +1,9 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using Color = System.Windows.Media.Color;
+using Pen = System.Windows.Media.Pen;
 using Nexo.Core.Contracts.Instances;
 using Nexo.Core.Minecraft;
 using Nexo.Core.Storage;
@@ -15,7 +18,7 @@ public static class InstanceArtwork
         "Anvil", "RedstoneBlock", "RedstoneLampOn", "RedstoneLampOff", "Egg",
         "Fabric", "Quilt", "NeoForge", "Cleanroom", "LabyMod"];
 
-    private static readonly Dictionary<string, BitmapImage> BuiltIn = new(StringComparer.OrdinalIgnoreCase);
+    private static readonly Dictionary<string, DrawingImage> BuiltIn = new(StringComparer.OrdinalIgnoreCase);
     private static readonly SemaphoreSlim Decoders = new(2, 2);
 
     public static readonly DependencyProperty GameProperty = DependencyProperty.RegisterAttached(
@@ -54,16 +57,46 @@ public static class InstanceArtwork
         _ => null
     };
 
-    internal static BitmapSource BuiltInIcon(string key)
+    internal static DrawingImage BuiltInIcon(string key)
     {
-        if (!BuiltIn.TryGetValue(key, out var icon))
+        if (BuiltIn.TryGetValue(key, out var icon)) return icon;
+        // All coordinates share a 32-unit square. Preserve saved icon IDs across upgrades.
+        var (background, foreground, path) = key switch
         {
-            icon = new BitmapImage(new Uri($"pack://application:,,,/Nexo;component/Assets/Versions/{key}.png"));
-            icon.Freeze();
-            BuiltIn[key] = icon;
+            "CobbleStone" => (0x354656, 0xAFCDDC, "M8,10 L16,7 24,10 24,22 16,25 8,22 Z M8,10 L16,14 24,10 M16,14 L16,25"),
+            "CommandBlock" => (0x543768, 0xF1CBFF, "M8,12 L12,16 8,20 M15,20 L24,20 M17,10 L22,10"),
+            "GoldBlock" => (0x594017, 0xFFE29B, "M16,6 L18.5,13.5 26,16 18.5,18.5 16,26 13.5,18.5 6,16 13.5,13.5 Z"),
+            "GrassPath" => (0x3F4F2C, 0xDCEC9A, "M8,24 L13,17 19,17 24,8 M12,24 L16,20 M20,14 L24,14"),
+            "Anvil" => (0x51363E, 0xFFC2C2, "M8,10 L24,10 20,15 17,15 17,21 21,24 11,24 15,21 15,15 11,15 Z"),
+            "RedstoneBlock" => (0x632B39, 0xFFB4BA, "M16,7 L25,23 7,23 Z M16,13 L16,17 M16,20 L16,20.5"),
+            "RedstoneLampOn" => (0x65421E, 0xFFE3AA, "M16,12 A4,4 0 1 1 15.99,12 Z M16,6 L16,8 M16,24 L16,26 M6,16 L8,16 M24,16 L26,16 M9,9 L10,10 M22,22 L23,23 M9,23 L10,22 M22,10 L23,9"),
+            "RedstoneLampOff" => (0x3F4148, 0xC6B5AF, "M12,10 L20,10 23,14 20,20 12,20 9,14 Z M13,24 L19,24"),
+            "Egg" => (0x514362, 0xF0D2F7, "M16,7 C19,7 24,14 24,19 A8,6 0 1 1 8,19 C8,14 13,7 16,7 Z M12,18 L15,16 18,19 21,17"),
+            "Fabric" => (0x514531, 0xFBE3B3, "M8,10 L24,10 24,22 8,22 Z M8,16 L24,16 M13,10 L13,22 M19,10 L19,22"),
+            "Quilt" => (0x583353, 0xFFC8EB, "M16,7 L25,16 16,25 7,16 Z M16,13 L19,16 16,19 13,16 Z"),
+            "NeoForge" => (0x663D25, 0xFFD0A4, "M16,7 L23,11 23,21 16,25 9,21 9,11 Z M13,20 L13,12 19,20 19,12"),
+            "Cleanroom" => (0x263F58, 0xACDBFF, "M16,7 L23,11 23,18 C23,21 20,24 16,25 C12,24 9,21 9,18 L9,11 Z M13,16 L15,18 19,14"),
+            "LabyMod" => (0x313D72, 0xC9D4FF, "M22,10 L10,10 10,22 22,22 22,15 15,15 15,18 18,18"),
+            _ => (0x284F46, 0xAAF1CF, "M8,20 L13,13 17,17 21,11 25,20 Z M10,24 L23,24 M10,9 L10,10")
+        };
+        var canvas = new DrawingGroup();
+        using (var draw = canvas.Open())
+        {
+            draw.DrawRoundedRectangle(Brush(background), null, new Rect(0, 0, 32, 32), 7, 7);
+            var line = new Pen(Brush(foreground), 1.65)
+            {
+                StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round
+            };
+            draw.DrawGeometry(null, line, Geometry.Parse(path));
         }
+        icon = new DrawingImage(canvas);
+        icon.Freeze();
+        BuiltIn.Add(key, icon);
         return icon;
     }
+
+    private static SolidColorBrush Brush(int rgb) =>
+        new(Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb));
 
     private static async void Changed(DependencyObject target, DependencyPropertyChangedEventArgs e)
     {

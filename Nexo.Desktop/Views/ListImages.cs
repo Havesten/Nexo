@@ -40,7 +40,7 @@ internal sealed class ListImages
         _pending.Remove(image);
         if (row is ModEntry { IconEntry: not null } mod && TryGetModIcon(mod, out var cached))
         {
-            image.Source = cached ?? InstanceArtwork.BuiltInIcon(ResourceArtwork.Fallback(row));
+            image.Source = (System.Windows.Media.ImageSource?)cached ?? InstanceArtwork.BuiltInIcon(ResourceArtwork.Fallback(row));
             return;
         }
         image.Source = row is ModEntry or InstanceResourceEntry { Kind: not InstanceResourceKind.Screenshot }

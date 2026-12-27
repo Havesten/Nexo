@@ -117,6 +117,8 @@ public sealed partial class InstanceContentService
             {
                 var agent = await LaunchAssets.EnsureAsync(LaunchAssets.GameFix, ct).ConfigureAwait(false);
                 await GameTransfer.CopyFileAsync(new(agent), Path.Combine(stage, "nexo-fix.jar"), ct).ConfigureAwait(false);
+                var license = Path.Combine(Path.GetDirectoryName(agent)!, "asm-LICENSE.txt");
+                await GameTransfer.CopyFileAsync(new(license), Path.Combine(stage, "asm-LICENSE.txt"), ct).ConfigureAwait(false);
             }
             progress?.Report(new("复制游戏文件", 96, 100));
             (copied, excluded) = await CopyServerFilesAsync(game, stage, options, files, ct).ConfigureAwait(false);

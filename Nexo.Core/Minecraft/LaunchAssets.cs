@@ -7,10 +7,9 @@ namespace Nexo.Core.Minecraft;
 internal static class LaunchAssets
 {
     internal const string LoaderBridge = "loader-bridge.jar";
-    internal const string JavaWrapper = "java-wrapper.jar";
-    internal const string GameFix = "game-fix.jar";
+    internal const string JavaWrapper = "nexo-java-launch.jar";
+    internal const string GameFix = "nexo-game-fix.jar";
     internal const string LegacyFix = "legacyfix.jar";
-    internal const string LwjglAgent = "lwjgl-unsafe-agent.jar";
     internal const string DebugConfig = "log4j2-debug.xml";
     internal const string LegacyDebugConfig = "log4j2-legacy-debug.xml";
 
@@ -21,10 +20,9 @@ internal static class LaunchAssets
         var (hash, license) = name switch
         {
             LoaderBridge => ("78FC8909A823B61A5DD7A6CE3293079336E8BF01C4232871AA967B2EDFDD681F", null),
-            JavaWrapper => ("84E6E8BF2E934CBFC79147DE71339430511DCD105511B0A73F768265F5E13AD6", "java-wrapper-LICENSE.txt"),
-            GameFix => ("01BB2E41CA26A770F87BF2807D31F299933D0D5448E2E89923B9BB14AD65BB6A", "game-fix-LICENSE.txt"),
+            JavaWrapper => ("E976D5954614166251E79ADC68277143A04F3D693B5EF9C73DFA8D1DC4755ECF", null),
+            GameFix => ("862C78EEE2E18C04D420976DE339C37CBECDD49A7550D7917070535A687B0E89", "asm-LICENSE.txt"),
             LegacyFix => ("A5E47424D6A35D962E70CBE1BF0AB9F23149936B8089FC72EAECC40357C181E4", "legacyfix-LICENSE.txt"),
-            LwjglAgent => ("6C07D3508DC090A12076876BDC227A19CE195A41C9E2C6535C3F82213B1B2015", "apache-LICENSE.txt"),
             DebugConfig or LegacyDebugConfig => (null, null),
             _ => throw new ArgumentOutOfRangeException(nameof(name))
         };

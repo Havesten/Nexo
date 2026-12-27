@@ -34,6 +34,8 @@ public sealed partial class NexoCoreTests
         Assert.Equal(legacy, policy.LegacyFix);
         Assert.Equal(mergeSort, policy.LegacyMergeSort);
         Assert.False(policy.JavaWrapper);
+        if (legacy)
+            Assert.False(LaunchCompatibility.Resolve(version, new(), new(DisableJavaWrapper: false), CompatibilityJava, _ => true).JavaWrapper);
         Assert.False(LaunchCompatibility.Resolve(version, new(DisableLegacyFix: true), new(), CompatibilityJava, _ => true).LegacyFix);
         Assert.False(LaunchCompatibility.Resolve(version, new(), new(DisableLegacyFix: true), CompatibilityJava, _ => true).LegacyFix);
         Assert.False(LaunchCompatibility.Resolve(version, new(), new(DisableJavaWrapper: false),
@@ -106,26 +108,54 @@ public sealed partial class NexoCoreTests
         var global = GlobalSettings.CreateDefault() with { Launch = new(DisableJavaWrapper: false) };
         using var process = await InstanceService.BuildLaunchProcessAsync(owner.Launcher, profile, game, setup, global,
             CompatibilityJava, MSession.CreateOfflineSession("Test"), 4096, 1024, [], null, default);
-        var args = InstanceService.SplitCommandLineArgs(process.StartInfo.Arguments);
-        var cp = args[args.IndexOf("-cp") + 1].Split(';');
+        var args = useWrapper ? process.StartInfo.ArgumentList.ToList() : InstanceService.SplitCommandLineArgs(process.StartInfo.Arguments);
+        var index = args.IndexOf("-jar");
+        var classpath = useWrapper ? DecodeLaunchArgument(args[index + 2]) : args[args.IndexOf("-cp") + 1];
+        var cp = classpath.Split(';');
         Assert.EndsWith("lib2.jar", cp[0]);
         Assert.EndsWith("a b.jar", cp[1]);
-        Assert.EndsWith(LaunchAssets.LwjglAgent, cp[2]);
-        Assert.EndsWith("lwjgl.jar", cp[3]);
-        Assert.Contains("-javaagent:" + cp[2], args);
+        Assert.EndsWith("lwjgl.jar", cp[2]);
+        Assert.Contains(args, arg => arg.StartsWith("-javaagent:") && arg.EndsWith(LaunchAssets.GameFix + "=lwjgl"));
         Assert.DoesNotContain(args, x => x.StartsWith("-Xbootclasspath"));
         Assert.EndsWith(LaunchAssets.DebugConfig, Assert.Single(args, x => x.StartsWith("-Dlog4j.configurationFile=")));
         if (useWrapper)
         {
-            var index = args.IndexOf("-jar");
             Assert.True(index > args.IndexOf("-Xms1024m") && args.IndexOf("-Xms1024m") >= 0);
             Assert.EndsWith(LaunchAssets.JavaWrapper, args[index + 1]);
-            Assert.Equal(["game.Main", "--parent", "--child"], args.Skip(index + 2).Take(3));
+            Assert.DoesNotContain("-cp", args.Take(index));
+            Assert.Equal(["game.Main", "--parent", "--child"], args.Skip(index + 3).Take(3).Select(DecodeLaunchArgument));
         }
         Assert.Null(profile.MainClass);
         Assert.Empty(profile.Libraries);
         Assert.Single(parent.GameArgumentsForBaseVersion);
         Assert.Equal("-Dlog4j.configurationFile=vanilla.xml", parent.Logging.Argument);
+    }
+
+    private static string DecodeLaunchArgument(string value) =>
+        System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(value.Replace('-', '+').Replace('_', '/')));
+
+    [Fact]
+    public void JavaBootstrapKeepsLargeClasspathsOffTheWindowsCommandLine()
+    {
+        if (!OperatingSystem.IsWindows()) return;
+        var info = new System.Diagnostics.ProcessStartInfo("java.exe");
+        var classpath = string.Join(';', Enumerable.Range(0, 320).Select(i =>
+            Path.Combine(_tempRoot, "模组 with spaces", new string('x', 72), $"{i}.jar")));
+        foreach (var arg in new[] { "-cp", classpath, "game.Main", "", "带引号的 \"参数\"" })
+            info.ArgumentList.Add(arg);
+
+        JavaLaunchBootstrap.EncodeInstallerProcess(info, "nexo-java-launch.jar", 21);
+
+        Assert.Equal(JavaLaunchBootstrap.OpenLoader, info.ArgumentList[0]);
+        Assert.Equal("-jar", info.ArgumentList[1]);
+        var marker = info.ArgumentList[3];
+        Assert.StartsWith("!", marker);
+        var count = int.Parse(marker.AsSpan(1), System.Globalization.CultureInfo.InvariantCulture);
+        Assert.True(count > 1);
+        var encoded = string.Concat(Enumerable.Range(0, count).Select(i =>
+            info.Environment["NEXO_JAVA_CLASSPATH_" + i.ToString(System.Globalization.CultureInfo.InvariantCulture)]));
+        Assert.Equal(classpath, DecodeLaunchArgument(encoded));
+        Assert.Equal(new[] { "game.Main", "", "带引号的 \"参数\"" }, info.ArgumentList.Skip(4).Select(DecodeLaunchArgument));
     }
 
     [Fact]

@@ -258,9 +258,10 @@ public sealed partial class InstanceContentService
             await InstallTransferScope.WaitAsync(ct).ConfigureAwait(false);
             var info = LoaderInstallerProcess.Create(java, root, settings.Network);
             var wrapper = wrapperRetry ? await LaunchAssets.EnsureAsync(LaunchAssets.JavaWrapper, ct).ConfigureAwait(false) : null;
-            LoaderInstallerProcess.AddBridge(info, bridge, installer, wrapper);
+            LoaderInstallerProcess.AddBridge(info, bridge, installer);
             foreach (var arg in new[] { "install", root, installer, mapped ? "true" : "false" })
                 info.ArgumentList.Add(arg);
+            if (wrapper is not null) JavaLaunchBootstrap.EncodeInstallerProcess(info, wrapper, java.MajorVersion);
             try
             {
                 if (await new LoaderInstallerProcess(type, progress).RunAsync(info, true, ct).ConfigureAwait(false)) return;

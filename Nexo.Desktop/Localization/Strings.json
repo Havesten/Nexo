@@ -6424,13 +6424,13 @@
     "Para versiones anteriores al 25 de junio de 2013."
   ],
   "DisableLWJGLUnsafeAgent": [
-    "禁用 LWJGL Unsafe Agent",
-    "停用 LWJGL Unsafe Agent",
-    "Disable LWJGL Unsafe Agent",
+    "禁用 LWJGL 内存优化",
+    "停用 LWJGL 記憶體最佳化",
+    "Disable LWJGL memory optimization",
     "",
-    "LWJGL Unsafe Agent を無効化",
-    "Désactiver l’agent LWJGL Unsafe",
-    "Desactivar LWJGL Unsafe Agent"
+    "LWJGL のメモリ最適化を無効化",
+    "Désactiver l’optimisation mémoire LWJGL",
+    "Desactivar la optimización de memoria de LWJGL"
   ],
   "OnlyAppliesThePerformancePatchToVersions": [
     "仅对使用 LWJGL 3.4.1 的版本应用性能补丁。",

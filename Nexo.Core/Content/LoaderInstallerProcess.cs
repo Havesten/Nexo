@@ -48,17 +48,11 @@ internal sealed class LoaderInstallerProcess(LoaderType type, IProgress<Operatio
         return info;
     }
 
-    internal static void AddBridge(ProcessStartInfo info, string bridge, string library, string? wrapper = null)
+    internal static void AddBridge(ProcessStartInfo info, string bridge, string library)
     {
         var args = info.ArgumentList;
-        if (wrapper != null) args.Add("-Doolloo.jlw.tmpdir=" + Path.GetDirectoryName(wrapper));
         args.Add("-cp");
         args.Add(bridge + Path.PathSeparator + library);
-        if (wrapper != null)
-        {
-            args.Add("-jar");
-            args.Add(wrapper);
-        }
         args.Add("nexo.install.LoaderBridge");
     }
 
