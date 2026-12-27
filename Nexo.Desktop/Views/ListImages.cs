@@ -75,8 +75,10 @@ internal sealed class ListImages
         {
             while (_pending.Count != 0)
             {
-                var (image, row) = _pending.First();
-                if (row is ModEntry && _modDelay?.IsEnabled == true) break;
+                var (image, row) = _modDelay?.IsEnabled == true
+                    ? _pending.FirstOrDefault(entry => entry.Value is not ModEntry)
+                    : _pending.First();
+                if (image is null) break;
                 _pending.Remove(image);
                 if (!ReferenceEquals(image.Tag, row) || !image.IsVisible) continue;
                 var key = row switch

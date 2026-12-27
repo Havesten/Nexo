@@ -3,7 +3,6 @@ param(
     [ValidateSet('win-x64', 'win-arm64')]
     [string] $Runtime = 'win-x64',
     [string] $OutputRoot,
-    [string] $NexoPublicClientId,
     [switch] $SkipTests
 )
 
@@ -14,9 +13,6 @@ $workspaceRoot = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFr
 $output = [IO.Directory]::CreateDirectory($workspaceRoot)
 if ($output.Attributes -band [IO.FileAttributes]::ReparsePoint) { throw 'Output root must not be a link.' }
 $relative = "nexo-open-$Runtime"
-if ($NexoPublicClientId -and $NexoPublicClientId -notmatch '^[A-Za-z0-9._-]{1,128}$') {
-    throw 'Invalid public client ID.'
-}
 if (!$SkipTests) {
     dotnet test (Join-Path $nexoRoot 'Nexo.Tests/Nexo.Tests.csproj') -c Release
     if ($LASTEXITCODE -ne 0) { throw 'Nexo Open tests failed.' }
@@ -45,7 +41,7 @@ try {
         '--self-contained', 'false', '-o', $stage,
         '-p:PublishSingleFile=true', '-p:EnableCompressionInSingleFile=false',
         '-p:IncludeNativeLibrariesForSelfExtract=true', '-p:PublishReadyToRun=false',
-        '-p:PublishTrimmed=false', '-p:DebugType=none', "-p:NexoPublicClientId=$NexoPublicClientId"
+        '-p:PublishTrimmed=false', '-p:DebugType=none'
     )
     dotnet @publishArgs | Out-Host
     if ($LASTEXITCODE -ne 0) { throw "Nexo Open publish failed with exit code $LASTEXITCODE" }

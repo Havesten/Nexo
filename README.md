@@ -23,7 +23,7 @@ Nexo Open 是 Nexo 的开源版。它将游戏安装、启动和内容管理整�
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-open.ps1 -Runtime win-x64
 ```
 
-生成的 `artifact/nexo-open-win-x64/Nexo.exe` 需要 .NET 10 Windows 桌面运行时。微软登录需通过 `NEXO_MS_CLIENT_ID` 配置自己的、已获 Minecraft 服务访问权限的 OAuth 公共客户端 ID。
+生成的 `artifact/nexo-open-win-x64/Nexo.exe` 需要 .NET 10 Windows 桌面运行时。开源版不内置微软登录客户端 ID。要使用微软登录，请将自己获准访问 Minecraft 服务的 OAuth 公共客户端 ID 设置为环境变量 `NEXO_MS_CLIENT_ID`，再启动 Nexo。
 
 ## 许可证
 

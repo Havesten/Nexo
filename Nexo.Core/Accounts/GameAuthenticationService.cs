@@ -16,10 +16,6 @@ namespace Nexo.Core.Accounts;
 /// </summary>
 public sealed partial class GameAuthenticationService : IGameAuthenticationService
 {
-    // Public Device-Code OAuth client ID (overridable via NEXO_MS_CLIENT_ID).
-    private static readonly string? DefaultPublicClientId = typeof(GameAuthenticationService).Assembly
-        .GetCustomAttributes(typeof(System.Reflection.AssemblyMetadataAttribute), false)
-        .Cast<System.Reflection.AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "MicrosoftClientId")?.Value;
     private const string DeviceCodeEndpoint = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
     private const string TokenEndpoint = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
     private const string XblAuthEndpoint = "https://user.auth.xboxlive.com/user/authenticate";
@@ -615,7 +611,6 @@ public sealed partial class GameAuthenticationService : IGameAuthenticationServi
     private static string ResolveClientId()
     {
         var id = Environment.GetEnvironmentVariable("NEXO_MS_CLIENT_ID");
-        if (string.IsNullOrWhiteSpace(id)) id = DefaultPublicClientId;
         if (string.IsNullOrWhiteSpace(id))
             throw new InvalidOperationException("此构建未配置微软登录，请设置 NEXO_MS_CLIENT_ID。");
         return id.Trim();

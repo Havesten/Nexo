@@ -118,6 +118,23 @@ public sealed partial class NexoCoreTests
         }
     }
 
+    [Fact]
+    public async Task OpenEditionRequiresMicrosoftClientIdBeforeRequestingDeviceCode()
+    {
+        using var stub = new MicrosoftStub();
+        using var http = new HttpClient(stub);
+        var service = new GameAuthenticationService(http, stub.WaitAsync);
+        var previous = Environment.GetEnvironmentVariable("NEXO_MS_CLIENT_ID");
+        try
+        {
+            Environment.SetEnvironmentVariable("NEXO_MS_CLIENT_ID", null);
+            var error = await Assert.ThrowsAsync<InvalidOperationException>(() => service.LoginMicrosoftAsync());
+            Assert.Contains("NEXO_MS_CLIENT_ID", error.Message);
+            Assert.Empty(stub.Requests);
+        }
+        finally { Environment.SetEnvironmentVariable("NEXO_MS_CLIENT_ID", previous); }
+    }
+
     [Theory]
     [InlineData("product_minecraft")]
     [InlineData("game_minecraft")]

@@ -1,7 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <ItemGroup Condition="'$(NexoPublicClientId)' != ''">
-    <AssemblyMetadata Include="MicrosoftClientId" Value="$(NexoPublicClientId)" />
-  </ItemGroup>
   <PropertyGroup>
     <TargetFramework>net10.0-windows</TargetFramework>
     <RootNamespace>Nexo.Core</RootNamespace>
