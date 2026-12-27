@@ -85,7 +85,18 @@ internal static class MinecraftStatusClient
     private static async Task<MinecraftServerStatus?> ReadStatusAsync(NetworkStream stream, string host, int port, CancellationToken ct)
     {
         await stream.WriteAsync(CreateStatusRequest(host, port), ct).ConfigureAwait(false);
+        // Some vanilla servers wait for the Ping before sending their status response.
+        var ping = new byte[10];
+        ping[0] = 9;
+        ping[1] = 1;
+        var sentAt = Stopwatch.GetTimestamp();
+        BinaryPrimitives.WriteInt64BigEndian(ping.AsSpan(2), sentAt);
+        await stream.WriteAsync(ping, ct).ConfigureAwait(false);
         var reply = await ReadFrameAsync(stream, MaxStatusFrame, ct).ConfigureAwait(false);
+        var pong = await ReadFrameAsync(stream, 9, ct).ConfigureAwait(false);
+        var roundTrip = (int)Stopwatch.GetElapsedTime(sentAt).TotalMilliseconds;
+        if (!pong.AsSpan().SequenceEqual(ping.AsSpan(1))) return null;
+
         var offset = 0;
         if (ReadVarInt(reply, ref offset) != 0 || ReadVarInt(reply, ref offset) != reply.Length - offset)
             return null;
@@ -101,17 +112,6 @@ internal static class MinecraftStatusClient
             !root.TryGetProperty("description", out var motd) ||
             motd.ValueKind is not (JsonValueKind.String or JsonValueKind.Object or JsonValueKind.Array))
             return null;
-
-        // Measure the separate Ping/Pong exchange so DNS, connection setup and MOTD parsing are excluded.
-        var ping = new byte[10];
-        ping[0] = 9;
-        ping[1] = 1;
-        var sentAt = Stopwatch.GetTimestamp();
-        BinaryPrimitives.WriteInt64BigEndian(ping.AsSpan(2), sentAt);
-        await stream.WriteAsync(ping, ct).ConfigureAwait(false);
-        var pong = await ReadFrameAsync(stream, 9, ct).ConfigureAwait(false);
-        var roundTrip = (int)Stopwatch.GetElapsedTime(sentAt).TotalMilliseconds;
-        if (!pong.AsSpan().SequenceEqual(ping.AsSpan(1))) return null;
 
         int? online = null, capacity = null;
         ImmutableArray<string> samples = [];

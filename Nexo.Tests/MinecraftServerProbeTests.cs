@@ -165,6 +165,10 @@ public sealed class MinecraftServerProbeTests
                     }
                 });
             }
+            // Some vanilla servers wait for the Ping before replying to the status request.
+            var ping = await ReadPacketAsync(statusStream, _lifetime.Token);
+            Assert.Equal(9, ping.Length);
+            Assert.Equal(1, ping[0]);
             using (var payload = new MemoryStream())
             {
                 WriteVarInt(payload, 0);
@@ -173,7 +177,6 @@ public sealed class MinecraftServerProbeTests
                 await WritePacketAsync(statusStream, payload.ToArray(), _lifetime.Token);
             }
 
-            var ping = await ReadPacketAsync(statusStream, _lifetime.Token);
             await WritePacketAsync(statusStream, ping, _lifetime.Token);
         }
 
