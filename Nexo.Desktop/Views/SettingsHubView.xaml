@@ -11,6 +11,35 @@
         </DataTrigger>
       </DataTemplate.Triggers>
     </DataTemplate>
+    <DataTemplate x:Key="RepositoryRow">
+      <Border Background="{DynamicResource NexoCardSecondaryBrush}"
+              BorderBrush="{DynamicResource NexoBorderBrush}" BorderThickness="1"
+              CornerRadius="8" Padding="12,8" Margin="0,0,0,6">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+            <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Url}" ToolTip="{Binding Url}" FontSize="11.5" Margin="0,2,0,0"
+                       Foreground="{DynamicResource NexoTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" VerticalAlignment="Center"
+                  Command="{Binding DataContext.OpenRepositoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                  CommandParameter="{Binding Url}" AutomationProperties.AutomationId="{Binding Url}"
+                  AutomationProperties.Name="{DynamicResource Ui.Open}" AutomationProperties.HelpText="{Binding Url}">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="{DynamicResource Ui.Open}" VerticalAlignment="Center" />
+              <Path Data="M 2,5 H 0 V 12 H 8 V 10 M 5,0 H 12 V 7 M 12,0 L 5,7"
+                    Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                    StrokeThickness="1.25" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                    Margin="7,0,0,0" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
   </UserControl.Resources>
   <Grid>
     <Grid.ColumnDefinitions>
@@ -1354,14 +1383,11 @@
                              Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,4,0,8" />
                   <TextBlock Text="© 2026 Nexo Project" FontSize="12.5"
                              Foreground="{DynamicResource NexoTextSecondaryBrush}" />
-                  <TextBlock FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,12">
-                    <Hyperlink Command="{Binding OpenProjectRepositoryCommand}" Foreground="{DynamicResource NexoAccentBrush}"
-                               AutomationProperties.Name="{Binding ProjectRepositoryUrl}"><Run Text="{Binding ProjectRepositoryUrl, Mode=OneWay}" /></Hyperlink>
-                  </TextBlock>
-                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <ContentControl Content="{Binding ProjectRepository}" ContentTemplate="{StaticResource RepositoryRow}"
+                                  HorizontalContentAlignment="Stretch" Margin="0,14,0,6" />
                   <Expander Header="{DynamicResource Ui.BuiltWithWPFNET10CmlLibCore}" FontSize="13">
-                    <TextBlock Text="WPF, CmlLib.Core, fNbt, SQLite3MC, CommunityToolkit.Mvvm" Margin="8,6,8,4"
-                               FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                    <ItemsControl ItemsSource="{Binding ComponentRepositories}" ItemTemplate="{StaticResource RepositoryRow}"
+                                  Margin="0,8,0,0" />
                   </Expander>
                 </StackPanel>
               </Border>

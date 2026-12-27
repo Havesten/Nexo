@@ -193,7 +193,7 @@ public sealed partial class InstanceContentService
         var watch = Stopwatch.StartNew();
         try
         {
-            var result = await MinecraftServerProbe.ProbeStatusAsync(host, port, virtualHost, TimeSpan.FromSeconds(3), ct).ConfigureAwait(false);
+            var result = await MinecraftStatusClient.ProbeStatusAsync(host, port, virtualHost, TimeSpan.FromSeconds(3), ct).ConfigureAwait(false);
             if (result is null)
                 return OfflineServer(server, $"{host}:{port} 离线 / 超时");
 

@@ -9079,13 +9079,13 @@
     "No se pudo abrir el repositorio de GitHub."
   ],
   "LauncherLicense": [
-    "Apache License 2.0（含附加条款）",
-    "Apache License 2.0（含附加條款）",
-    "Apache License 2.0 with additional terms",
+    "GNU GPLv3（含附加条款）",
+    "GNU GPLv3（含附加條款）",
+    "GNU GPLv3 with additional terms",
     "",
-    "Apache License 2.0（追加条項あり）",
-    "Apache License 2.0 avec conditions supplémentaires",
-    "Apache License 2.0 con términos adicionales"
+    "GNU GPLv3（追加条項あり）",
+    "GNU GPLv3 avec conditions supplémentaires",
+    "GNU GPLv3 con términos adicionales"
   ],
   "BuiltWithWPFNET10CmlLibCore": [
     "开源组件",

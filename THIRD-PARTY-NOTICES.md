@@ -5,7 +5,7 @@ Nexo uses the following open-source libraries:
 - **WPF (.NET 10 Windows Desktop)** (MIT License) — https://github.com/dotnet/wpf
 - **CommunityToolkit.Mvvm** (MIT License) — https://github.com/CommunityToolkit/dotnet
 - **CmlLib.Core** (MIT License) — https://github.com/CmlLib/CmlLib.Core
-- **fNbt** (BSD-3-Clause) — https://github.com/fragmer/fNbt
+- **fNbt** (BSD-3-Clause) — https://github.com/mstefarov/fNbt
 - **Microsoft.Extensions.*** (MIT License)
 - **Microsoft.Data.Sqlite.Core** (MIT License) — Microsoft Corporation
 - **SQLitePCLRaw.core** (Apache-2.0) — Copyright 2014-2025 SourceGear, LLC
@@ -34,7 +34,7 @@ SOFTWARE.
 
 ## Launch tips
 
-The bundled Chinese and English game tips are selected from the local community launcher's `Resources/hints` files. Launcher-specific announcements and links are omitted. See the repository license and NOTICE for attribution.
+The bundled Chinese and English game tips are selected from the local community launcher's `Resources/hints` files. Launcher-specific announcements and links are omitted. Copyright 2025 PCL Community. See [Apache License 2.0](APACHE-2.0.txt) for the license terms.
 
 ## Version icons
 

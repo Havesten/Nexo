@@ -40,7 +40,26 @@ public sealed partial class MainWindowViewModel : ObservableObject
 {
     public string LauncherVersion => Core.LauncherRelease.Version;
     public string LauncherVersionShort => typeof(MainWindowViewModel).Assembly.GetName().Version!.ToString(2);
-    public string ProjectRepositoryUrl => "https://github.com/Havesten/Nexo";
+    public sealed record RepositoryLink(string Name, string Url);
+
+    public RepositoryLink ProjectRepository { get; } = new("GitHub", "https://github.com/Havesten/Nexo");
+    public IReadOnlyList<RepositoryLink> ComponentRepositories { get; } =
+    [
+        new("WPF (.NET Windows Desktop)", "https://github.com/dotnet/wpf"),
+        new("CommunityToolkit.Mvvm", "https://github.com/CommunityToolkit/dotnet"),
+        new("CmlLib.Core", "https://github.com/CmlLib/CmlLib.Core"),
+        new("fNbt", "https://github.com/mstefarov/fNbt"),
+        new("Microsoft.Extensions.DependencyInjection · .NET Runtime", "https://github.com/dotnet/runtime"),
+        new("Microsoft.Data.Sqlite", "https://github.com/dotnet/efcore"),
+        new("SQLitePCLRaw", "https://github.com/ericsink/SQLitePCL.raw"),
+        new("SQLite3 Multiple Ciphers", "https://github.com/utelle/SQLite3MultipleCiphers"),
+        new("Mesa Loader Windows", "https://github.com/HMCL-dev/mesa-loader-windows"),
+        new("B Launcher", "https://github.com/bi-software/b-launcher"),
+        new("Java Launch Wrapper", "https://github.com/00ll00/java_launch_wrapper"),
+        new("LegacyFix", "https://github.com/betacraftuk/legacyfix"),
+        new("LWJGL Unsafe Agent", "https://github.com/HMCL-dev/lwjgl-unsafe-agent"),
+    ];
+
 
     private readonly IInstanceService _instances;
     private readonly IVersionSetupService _setups;
@@ -1304,11 +1323,14 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [RelayCommand] private void SelectSetupTab(string tab) { ActiveSetupTab = tab; }
 
     [RelayCommand]
-    private void OpenProjectRepository()
+    private void OpenRepository(string? url)
     {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out var address) || address.Scheme != Uri.UriSchemeHttps)
+            return;
+
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(ProjectRepositoryUrl)
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(address.AbsoluteUri)
             {
                 UseShellExecute = true
             })?.Dispose();

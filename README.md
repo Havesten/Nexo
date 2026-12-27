@@ -25,8 +25,6 @@ powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-open.ps1 -Runt
 
 生成的 `artifact/nexo-open-win-x64/Nexo.exe` 需要 .NET 10 Windows 桌面运行时。微软登录需通过 `NEXO_MS_CLIENT_ID` 配置自己的、已获 Minecraft 服务访问权限的 OAuth 公共客户端 ID。
 
-## 许可与致谢
+## 许可证
 
-依据 [Apache License 2.0 及附加条款](LICENSE) 分发。**分发 Nexo 或其衍生版本时，不得移除该程序所显示的 Nexo 版权声明。**
-
-感谢 PCL Community 和各开源组件的贡献。[来源说明](NOTICE) · [第三方声明](THIRD-PARTY-NOTICES.md)
+Nexo 原创代码采用 [GPLv3](LICENSE)。分发时须保留程序显示的 Nexo 版权声明。[附加条款](ADDITIONAL-TERMS.md) · [第三方许可](THIRD-PARTY-NOTICES.md)

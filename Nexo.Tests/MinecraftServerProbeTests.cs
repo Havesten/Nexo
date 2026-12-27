@@ -16,7 +16,7 @@ public sealed class MinecraftServerProbeTests
     {
         await using var server = new StatusFixture(legacy: false);
 
-        var result = await MinecraftServerProbe.ProbeStatusAsync(server.Host, server.Port, server.Host, TimeSpan.FromSeconds(3));
+        var result = await MinecraftStatusClient.ProbeStatusAsync(server.Host, server.Port, server.Host, TimeSpan.FromSeconds(3));
 
         Assert.NotNull(result);
         Assert.Equal("Example World", result.Name);
@@ -33,7 +33,7 @@ public sealed class MinecraftServerProbeTests
     {
         await using var server = new StatusFixture(legacy: true);
 
-        var result = await MinecraftServerProbe.ProbeStatusAsync(server.Host, server.Port, server.Host, TimeSpan.FromSeconds(3));
+        var result = await MinecraftStatusClient.ProbeStatusAsync(server.Host, server.Port, server.Host, TimeSpan.FromSeconds(3));
 
         Assert.NotNull(result);
         Assert.Equal("Legacy World", result.Name);
@@ -47,7 +47,7 @@ public sealed class MinecraftServerProbeTests
     public async Task ServerListUsesVirtualHostAndDisplaysTwoLinesWithFormattedText()
     {
         await using var server = new StatusFixture(legacy: false, list: true);
-        var result = Assert.IsType<MinecraftServerStatus>(await MinecraftServerProbe.ProbeStatusAsync(
+        var result = Assert.IsType<MinecraftServerStatus>(await MinecraftStatusClient.ProbeStatusAsync(
             server.Host, server.Port, "play.example.test", TimeSpan.FromSeconds(3)));
         await server.Completion;
         Assert.Equal("play.example.test", server.HandshakeHost);

@@ -1,8 +1,10 @@
 Nexo
 Copyright (c) 2026 Nexo Project
 
-The Minecraft server status reader is adapted from the PCL Community launcher
-under the Apache License, Version 2.0.
+Nexo's original code is licensed under the GNU General Public License,
+version 3 (LICENSE), with the additional term in ADDITIONAL-TERMS.md.
+Third-party material carries its own notices and license terms.
+See THIRD-PARTY-NOTICES.md and APACHE-2.0.txt.
 
 The version constraint logic is adapted from the community launcher.
 MavenComparableVersion is derived from Apache Maven ComparableVersion,
