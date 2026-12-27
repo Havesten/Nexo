@@ -1,0 +1,412 @@
+<Window x:Class="Nexo.Desktop.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:Nexo.Desktop.Views"
+        Title="Nexo Open"
+        Language="{DynamicResource Ui.FormatLanguage}"
+        Width="1200" Height="760"
+        MinWidth="920" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource NexoPaneBgBrush}"
+        Foreground="{DynamicResource NexoTextPrimaryBrush}"
+        FontFamily="{DynamicResource NexoFontFamily}"
+        AllowDrop="True"
+        Icon="pack://application:,,,/Nexo;component/Assets/nexo.ico"
+        TextOptions.TextFormattingMode="Ideal"
+        TextOptions.TextRenderingMode="ClearType">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="44"
+                  ResizeBorderThickness="6"
+                  GlassFrameThickness="0"
+                  CornerRadius="8"
+                  UseAeroCaptionButtons="False" />
+  </WindowChrome.WindowChrome>
+
+  <Grid x:Name="RootGrid" Background="{DynamicResource NexoWindowBgBrush}">
+    <!-- Optional Custom Background Wallpaper -->
+    <Grid IsHitTestVisible="False" ClipToBounds="True">
+      <Border x:Name="WallpaperLayer" Visibility="{Binding HasCustomBackground, Converter={StaticResource BoolToVis}}"
+              Opacity="{Binding CustomBackgroundOpacity}" IsHitTestVisible="False" />
+    </Grid>
+
+    <!-- Modular WinUI 3 NavigationView Shell -->
+    <Grid x:Name="Shell">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="212" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+
+      <!-- ==================== LEFT MODULAR WINUI 3 NAVIGATIONVIEW PANE ==================== -->
+      <Border x:Name="SidebarPane" Grid.Column="0"
+              Background="{DynamicResource NexoHeaderBgBrush}"
+              BorderBrush="{DynamicResource NexoSeparatorBrush}"
+              BorderThickness="0,0,1,0">
+        <DockPanel Margin="10,12,10,12">
+          <!-- Brand Header -->
+          <Grid x:Name="LauncherTitle" DockPanel.Dock="Top" Margin="6,4,6,18" Height="22"
+                Visibility="{Binding HideLauncherTitle, Converter={StaticResource InvBoolToVis}}">
+            <Grid x:Name="DefaultLauncherTitle" Visibility="{Binding ShowDefaultTitle, Converter={StaticResource BoolToVis}}">
+              <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+              </Grid.ColumnDefinitions>
+              <Image Source="pack://application:,,,/Nexo;component/Assets/nexo-icon.png" Width="22" Height="22" Margin="0,0,9,0"
+                     RenderOptions.BitmapScalingMode="HighQuality" />
+              <TextBlock Grid.Column="1" Text="Nexo Open" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="2" Text="{Binding LauncherVersionShort}" FontSize="11" Foreground="{DynamicResource NexoTextMutedBrush}"
+                         VerticalAlignment="Center" />
+            </Grid>
+            <TextBlock x:Name="CustomLauncherTitle" Text="{Binding LauncherTitleText}" ToolTip="{Binding LauncherTitleText}"
+                       TextTrimming="CharacterEllipsis" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"
+                       Visibility="{Binding ShowTextTitle, Converter={StaticResource BoolToVis}}" />
+            <Image x:Name="CustomLauncherLogo" Source="{Binding LauncherTitleImage}" Stretch="Uniform"
+                   HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality"
+                   Visibility="{Binding ShowImageTitle, Converter={StaticResource BoolToVis}}" />
+          </Grid>
+
+          <!-- Footer: Settings + Account Profile -->
+          <StackPanel DockPanel.Dock="Bottom">
+            <Border Style="{StaticResource WinUiSeparator}" Margin="4,0,4,8" />
+
+            <Button Style="{StaticResource WinUiLeftNavItem}" AutomationProperties.Name="{DynamicResource Ui.Settings}"
+                    Tag="{Binding IsSettingsPage}"
+                    Command="{Binding SelectMainTabCommand}" CommandParameter="settings">
+              <StackPanel Orientation="Horizontal">
+                <Path Data="M2,4 L12,4 M2,8 L12,8 M2,12 L12,12 M5,2.5 L5,5.5 M9,6.5 L9,9.5 M6,10.5 L6,13.5"
+                      Width="14" Height="14" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center"
+                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                      StrokeThickness="1.45" StrokeStartLineCap="Round" />
+                <TextBlock Text="{DynamicResource Ui.Settings}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Style="{StaticResource WinUiSubtleButton}" HorizontalContentAlignment="Stretch"
+                    Padding="8,8" Margin="0,4,0,0"
+                    AutomationProperties.Name="{DynamicResource Ui.GameAccounts}" ToolTip="{DynamicResource Ui.GameAccounts}"
+                    Command="{Binding ToggleAccountSwitcherCommand}">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Width="28" Height="28" CornerRadius="6" ClipToBounds="True" Background="{DynamicResource NexoSubtleFillBrush}"
+                        Margin="0,0,10,0" VerticalAlignment="Center">
+                  <Grid>
+                    <Path Data="{StaticResource GuestProfileIcon}" Width="16" Height="16" Stretch="Uniform"
+                          HorizontalAlignment="Center" VerticalAlignment="Center" StrokeThickness="1.45"
+                          Stroke="{DynamicResource NexoTextSecondaryBrush}" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                          Visibility="{Binding CanManageMicrosoftCosmetics, Converter={StaticResource InvBoolToVis}}" />
+                    <TextBlock Text="{Binding SelectedGameAccountInitial}" FontSize="11.5" FontWeight="SemiBold"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Image Source="{Binding MicrosoftSkinPreview}" Stretch="UniformToFill"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor"
+                           Visibility="{Binding CanManageMicrosoftCosmetics, Converter={StaticResource BoolToVis}}" />
+                  </Grid>
+                </Border>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding GameAccountName}"
+                             FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                  <TextBlock FontSize="10.5" TextTrimming="CharacterEllipsis"
+                             Foreground="{DynamicResource NexoTextMutedBrush}">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                        <Setter Property="Text" Value="{DynamicResource Ui.GameAccounts}" />
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding CanManageMicrosoftCosmetics}" Value="True">
+                            <Setter Property="Text" Value="{DynamicResource Ui.LoginMicrosoftType}" />
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </StackPanel>
+              </Grid>
+            </Button>
+          </StackPanel>
+
+          <!-- Navigation Groups -->
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Ui.Game}" FontSize="11" FontWeight="SemiBold"
+                         Foreground="{DynamicResource NexoTextMutedBrush}" Margin="12,0,0,4" />
+              <Button Style="{StaticResource WinUiLeftNavItem}" AutomationProperties.Name="{DynamicResource Ui.Play2}"
+                      Tag="{Binding IsLaunchPage}"
+                      Command="{Binding SelectMainTabCommand}" CommandParameter="launch">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M4,2 L12,7 L4,12 Z" Width="13" Height="13" Stretch="Uniform"
+                        Margin="0,0,10,0" VerticalAlignment="Center"
+                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        StrokeThickness="1.5" StrokeLineJoin="Round" />
+                  <TextBlock Text="{DynamicResource Ui.Play2}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Style="{StaticResource WinUiLeftNavItem}" AutomationProperties.Name="{DynamicResource Ui.Download}"
+                      Tag="{Binding IsDownloadPage}"
+                      Command="{Binding SelectMainTabCommand}" CommandParameter="download">
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Orientation="Horizontal">
+                    <Path Data="M7,2 L7,10 M4,7 L7,10 L10,7 M2,12 L12,12" Width="13" Height="13" Stretch="Uniform"
+                          Margin="0,0,10,0" VerticalAlignment="Center"
+                          Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                          StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" />
+                    <TextBlock Text="{DynamicResource Ui.Download}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Visibility="{Binding HasActiveDownloadTasks, Converter={StaticResource BoolToVis}}"
+                          Background="{DynamicResource NexoAccentBrush}" CornerRadius="8" Padding="6,0.5" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding ActiveDownloadTaskCount}" FontSize="10" FontWeight="SemiBold"
+                               Foreground="{DynamicResource NexoAccentFgBrush}" />
+                  </Border>
+                </Grid>
+              </Button>
+
+              <Button Style="{StaticResource WinUiLeftNavItem}" AutomationProperties.Name="{DynamicResource Ui.News}"
+                      Tag="{Binding IsNewsPage}"
+                      Command="{Binding SelectMainTabCommand}" CommandParameter="news">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M2,3 L12,3 L12,11 L2,11 Z M4.5,6 L9.5,6 M4.5,8.5 L8,8.5" Width="13" Height="13" Stretch="Uniform"
+                        Margin="0,0,10,0" VerticalAlignment="Center"
+                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                        StrokeThickness="1.45" StrokeStartLineCap="Round" />
+                  <TextBlock Text="{DynamicResource Ui.News}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <Button Style="{StaticResource WinUiLeftNavItem}" AutomationProperties.Name="{DynamicResource Ui.Utilities}" Tag="{Binding IsToolsPage}"
+                      Command="{Binding SelectMainTabCommand}" CommandParameter="tools">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M2,5 H14 V13 H2 Z M5,5 V2 H11 V5 M2,8 H14 M7,8 V10 H9 V8"
+                        Width="13" Height="13" Stretch="Uniform" Margin="0,0,10,0" VerticalAlignment="Center"
+                        Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.45" />
+                  <TextBlock Text="{DynamicResource Ui.Tools}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
+      </Border>
+
+      <!-- ==================== RIGHT FULL-STRETCH MODULAR WORKSPACE ==================== -->
+      <Grid Grid.Column="1">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="44" />
+          <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Top Toolbar + Native Windows 11 Caption Controls (Caption buttons locked in Auto right column!) -->
+        <Grid x:Name="TopToolbar" Grid.Row="0" Margin="14,0,0,0">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+
+          <!-- Left Toolbar Actions: Back Button when in subpage, or Collapse Version List toggle on Launch -->
+          <StackPanel x:Name="ToolbarActions" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" ClipToBounds="True">
+            <StackPanel.Style>
+              <Style TargetType="StackPanel">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding CenterToolbar}" Value="True">
+                    <Setter Property="HorizontalAlignment" Value="Center" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </StackPanel.Style>
+            <Button x:Name="ToolBack" Visibility="Collapsed" Style="{StaticResource WinUiSecondaryButton}"
+                    WindowChrome.IsHitTestVisibleInChrome="True" Padding="10,5" Click="OnToolBack"
+                    AutomationProperties.Name="{DynamicResource Ui.SchematicParent}" ToolTip="{DynamicResource Ui.SchematicParent}"
+                    Margin="0,0,8,0">
+              <StackPanel Orientation="Horizontal">
+                <Path Data="M8,2 L2,7 L8,12 M2,7 L14,7" Width="12" Height="11" Stretch="Uniform"
+                      Stroke="{DynamicResource NexoTextPrimaryBrush}" StrokeThickness="1.5"
+                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                <TextBlock x:Name="ToolTitle" TextTrimming="CharacterEllipsis" MaxWidth="156"
+                           FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </StackPanel>
+            </Button>
+            <Grid x:Name="SubpageSlot">
+              <Button Visibility="{Binding IsInSubpage, Converter={StaticResource BoolToVis}}"
+                      Style="{StaticResource WinUiSecondaryButton}"
+                      AutomationProperties.Name="{Binding SubpageTitle}"
+                      WindowChrome.IsHitTestVisibleInChrome="True"
+                      Command="{Binding GoBackSubpageCommand}" Padding="10,5">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M8,2 L2,7 L8,12 M2,7 L14,7" Width="12" Height="11" Stretch="Uniform"
+                        Stroke="{DynamicResource NexoTextPrimaryBrush}" StrokeThickness="1.5"
+                        StrokeStartLineCap="Round" StrokeEndLineCap="Round" VerticalAlignment="Center" Margin="0,0,7,0" />
+                  <TextBlock Text="{Binding SubpageTitle}" ToolTip="{Binding SubpageTitle}" TextTrimming="CharacterEllipsis"
+                             MaxWidth="360" FontSize="12.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <StackPanel Visibility="{Binding ShowLaunchMainPage, Converter={StaticResource BoolToVis}}"
+                        Orientation="Horizontal">
+              <Button Style="{StaticResource WinUiSecondaryButton}"
+                      WindowChrome.IsHitTestVisibleInChrome="True"
+                      Command="{Binding ToggleInstancePaneCommand}" Padding="10,5">
+                <StackPanel Orientation="Horizontal">
+                  <Path Data="M2,3 L12,3 L12,11 L2,11 Z M5.5,3 L5.5,11" Width="13" Height="11" Stretch="Uniform"
+                        Stroke="{DynamicResource NexoTextSecondaryBrush}" StrokeThickness="1.35"
+                        VerticalAlignment="Center" Margin="0,0,6,0" />
+                  <TextBlock Text="{Binding InstancePaneToggleText}" FontSize="12" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+
+              <ComboBox Visibility="{Binding ShowCollapsedInstanceSwitcher, Converter={StaticResource BoolToVis}}"
+                        WindowChrome.IsHitTestVisibleInChrome="True"
+                        ItemsSource="{Binding Instances}" SelectedValuePath="Id" SelectedValue="{Binding SelectedInstanceId, Mode=TwoWay}"
+                        MinWidth="160" MaxWidth="240" Margin="8,0,0,0" Padding="9,4">
+                <ComboBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                  </DataTemplate>
+                </ComboBox.ItemTemplate>
+              </ComboBox>
+            </StackPanel>
+          </StackPanel>
+
+          <!-- Flush Windows 11 Caption Buttons (NEVER pushed off screen!) -->
+          <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Top">
+            <Button Style="{StaticResource WinUiCaptionButton}" Click="OnMinimizeClick" ToolTip="{DynamicResource Ui.Minimize}">
+              <Path Data="M0,0 L10,0" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
+            </Button>
+            <Button x:Name="MaximizeCaptionButton" Style="{StaticResource WinUiCaptionButton}" Click="OnMaximizeClick" ToolTip="{DynamicResource Ui.MaximizeRestore}">
+              <Rectangle Width="9" Height="9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1" />
+            </Button>
+            <Button Style="{StaticResource WinUiCloseCaptionButton}" Click="OnCloseClick" ToolTip="{DynamicResource Ui.Close}">
+              <Path Data="M0,0 L9,9 M9,0 L0,9" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.1" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <!-- Main Modular Page Host (100% Stretch!) -->
+        <Grid x:Name="PageHost" Grid.Row="1" Margin="14,2,14,14">
+          <Grid x:Name="Pages">
+            <views:LaunchModularView x:Name="ViewLaunch"
+                                     Visibility="{Binding ShowLaunchMainPage, Converter={StaticResource BoolToVis}}" />
+            <!-- Keep each optional page alive after its first visit. -->
+            <Border x:Name="ViewDownload"
+                    Visibility="{Binding ShowDownloadMainPage, Converter={StaticResource BoolToVis}}" />
+            <Border x:Name="ViewTools"
+                    Visibility="{Binding ShowToolsMainPage, Converter={StaticResource BoolToVis}}" />
+            <Border x:Name="ViewNews"
+                    Visibility="{Binding ShowNewsMainPage, Converter={StaticResource BoolToVis}}" />
+            <Border x:Name="ViewSettings"
+                    Visibility="{Binding ShowSettingsMainPage, Converter={StaticResource BoolToVis}}" />
+            <Border x:Name="ViewGameInstall"
+                    Visibility="{Binding IsGameInstallSubpage, Converter={StaticResource BoolToVis}}" />
+            <Border x:Name="ViewResourceDetail"
+                    Visibility="{Binding IsResourceDetailSubpage, Converter={StaticResource BoolToVis}}" />
+
+          </Grid>
+
+          <views:ModalPrompt IsOpen="{Binding IsLaunchPromptOpen, Mode=OneWay}" Header="{DynamicResource Ui.Confirm}"
+                               DismissCommand="{Binding DeclineLaunchPromptCommand}">
+            <DataTemplate>
+              <StackPanel>
+                <TextBlock Text="{Binding LaunchPromptMessage}" TextWrapping="Wrap" FontSize="13"
+                           FontWeight="SemiBold" Margin="0,2,0,10" />
+                <WrapPanel HorizontalAlignment="Right">
+                  <Button Style="{StaticResource WinUiSubtleButton}" Content="{DynamicResource Ui.PathNeverPrompt}" Margin="0,0,6,0"
+                          Visibility="{Binding IsPathWarning, Converter={StaticResource BoolToVis}}" Command="{Binding RememberLaunchPathCommand}" />
+                  <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Cancel}" Margin="0,0,6,0"
+                          Command="{Binding DeclineLaunchPromptCommand}" />
+                  <Button Style="{StaticResource WinUiPrimaryButton}" Content="{Binding LaunchPromptAction}"
+                          Command="{Binding ConfirmLaunchPromptCommand}" />
+                </WrapPanel>
+              </StackPanel>
+            </DataTemplate>
+          </views:ModalPrompt>
+
+          <Border Visibility="{Binding ShowOperationProgress, Converter={StaticResource BoolToVis}}"
+                  Style="{StaticResource WinUiDialog}"
+                  HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                  Margin="0,0,12,62" Padding="14,10" MinWidth="300" MaxWidth="440"
+                  Panel.ZIndex="40">
+            <StackPanel>
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding OperationStage}" FontSize="12.5" FontWeight="SemiBold"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip="{Binding OperationStage}" />
+                <TextBlock Grid.Column="1" Text="{Binding OperationPercent, StringFormat='{}{0:0.00}%'}"
+                           FontSize="11.5" Foreground="{DynamicResource NexoTextMutedBrush}"
+                           VerticalAlignment="Center" Margin="10,0,0,0" />
+                <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}"
+                        Padding="10,3" FontSize="11.5" Margin="10,0,0,0"
+                        Command="{Binding CancelOperationCommand}" Content="{DynamicResource Ui.Cancel}"
+                        Visibility="{Binding CanCancelOperation, Converter={StaticResource BoolToVis}}" />
+              </Grid>
+              <DockPanel Margin="0,5,0,0" Visibility="{Binding ShowOperationDetails, Converter={StaticResource BoolToVis}}">
+                <TextBlock x:Name="OperationTransferRate" DockPanel.Dock="Right" Text="{Binding OperationSpeed}"
+                           Foreground="{DynamicResource NexoTextSecondaryBrush}" FontSize="11.5" Margin="8,0,0,0" />
+                <TextBlock x:Name="OperationTarget" Text="{Binding OperationContext}" ToolTip="{Binding OperationContext}"
+                           TextTrimming="CharacterEllipsis" Foreground="{DynamicResource NexoTextSecondaryBrush}" FontSize="11.5" />
+              </DockPanel>
+              <TextBlock Text="{Binding LaunchingHint}" TextWrapping="Wrap" FontSize="11.5" Margin="0,6,0,0"
+                         Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                         Visibility="{Binding ShowLaunchingHint, Converter={StaticResource BoolToVis}}" />
+              <ProgressBar Value="{Binding OperationPercent, Mode=OneWay}" Maximum="100" Margin="0,7,0,0"
+                           Visibility="{Binding IsLaunchPromptOpen, Converter={StaticResource InvBoolToVis}}" />
+            </StackPanel>
+          </Border>
+
+          <Border x:Name="DownloadNotice" Style="{StaticResource WinUiDialog}" Padding="14,12"
+                  Visibility="{Binding ShowDownloadNotice, Converter={StaticResource BoolToVis}}"
+                  HorizontalAlignment="Right" VerticalAlignment="Top" MaxWidth="390" Margin="10" Panel.ZIndex="35">
+            <StackPanel>
+              <TextBlock Text="{Binding DownloadNoticeLabel}" TextWrapping="Wrap" FontSize="13" Margin="0,0,0,10" />
+              <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Ignore}" Margin="0,0,6,0"
+                        Command="{Binding DismissDownloadNoticeCommand}" />
+                <Button Style="{StaticResource WinUiPrimaryButton}" Content="{Binding DownloadNoticeAction}"
+                        Command="{Binding OpenDownloadNoticeCommand}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- WinUI 3 InfoBar Toast (Spring Drop-In) -->
+          <Border x:Name="ToastOverlay" IsHitTestVisible="False"
+                  Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVis}}"
+                  Style="{StaticResource WinUiDialog}"
+                  HorizontalAlignment="Center" VerticalAlignment="Top"
+                  Margin="0,6,0,0" Padding="14,9" MaxWidth="560"
+                  Panel.ZIndex="60">
+            <StackPanel Orientation="Horizontal">
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource NexoAccentBrush}" VerticalAlignment="Center" Margin="0,0,9,0"
+                       Visibility="{Binding IsToastError, Converter={StaticResource InvBoolToVis}}" />
+              <Ellipse Width="7" Height="7" Fill="{DynamicResource NexoRedBrush}" VerticalAlignment="Center" Margin="0,0,9,0"
+                       Visibility="{Binding IsToastError, Converter={StaticResource BoolToVis}}" />
+              <TextBlock Text="{Binding ToastMessage}" FontSize="12.5" FontWeight="Medium" TextWrapping="Wrap" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <Grid x:Name="DialogLayer" Visibility="Collapsed" Background="{DynamicResource NexoOverlayScrimBrush}"
+          Panel.ZIndex="80" WindowChrome.IsHitTestVisibleInChrome="True" ClipToBounds="True" />
+
+    <!-- Choreographed Startup Splash Overlay -->
+    <Grid x:Name="StartupSplashOverlay" Background="{DynamicResource NexoPaneBgBrush}" Panel.ZIndex="90">
+      <StackPanel x:Name="StartupSplashContent" HorizontalAlignment="Center" VerticalAlignment="Center">
+        <Image Source="pack://application:,,,/Nexo;component/Assets/nexo-icon.png" Width="48" Height="48"
+               RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" />
+        <TextBlock Text="Nexo Open" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,0" />
+        <TextBlock Text="{DynamicResource Ui.LauncherDescription}" FontSize="12" Foreground="{DynamicResource NexoTextMutedBrush}"
+                   HorizontalAlignment="Center" Margin="0,4,0,0" />
+      </StackPanel>
+    </Grid>
+  </Grid>
+</Window>

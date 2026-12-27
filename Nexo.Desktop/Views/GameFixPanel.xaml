@@ -1,0 +1,81 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.GameFixPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" >
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+        <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Cancel}" Click="Dismiss" Margin="0,0,8,0" />
+        <Button x:Name="Confirm" Style="{StaticResource WinUiPrimaryButton}" Content="{DynamicResource Ui.Save}" Click="Save" />
+      </StackPanel>
+      <TextBlock x:Name="Notice" Foreground="{DynamicResource NexoRedBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+    </DockPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel>
+        <TextBlock x:Name="InstanceName" FontWeight="SemiBold" FontSize="19" TextTrimming="CharacterEllipsis" Margin="0,0,0,14"/>
+        <CheckBox x:Name="Follow" Content="{DynamicResource Ui.UseGlobalSettings}" Click="ChangeScope" Margin="0,0,0,10"/>
+        <TextBlock x:Name="FollowHint" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                   Text="{DynamicResource Ui.FixInherited}" TextWrapping="Wrap" Margin="0,0,0,10"/>
+        <StackPanel x:Name="Options">
+          <Border Style="{StaticResource WinUiCard}" Padding="16,12">
+            <StackPanel>
+              <DockPanel>
+                <Button x:Name="Quick" DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.QuickFix}" Click="ApplyRecommended"/>
+                <CheckBox x:Name="Protect" VerticalAlignment="Center" Content="{DynamicResource Ui.ProtectLog}"/>
+              </DockPanel>
+              <CheckBox x:Name="InputFix" Margin="0,8,0,0" IsEnabled="False">
+                <TextBlock><Run Text="{DynamicResource Ui.ImeFix}"/><Run Text="  1.5.2 – 1.8.x 自动启用" Foreground="{DynamicResource NexoTextSecondaryBrush}"/></TextBlock>
+              </CheckBox>
+            </StackPanel>
+          </Border>
+          <TextBlock Text="{DynamicResource Ui.LocalAppearance}" FontSize="15" FontWeight="SemiBold" Margin="0,16,0,4"/>
+          <TextBlock Text="{DynamicResource Ui.LocalOnly}" Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,0,0,10"/>
+          <Border Style="{StaticResource WinUiCard}" Padding="16,12">
+            <StackPanel x:Name="Appearance">
+              <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" x:Name="Fetch" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.FetchPublicTextures}"
+                        Click="FetchPlayer" Margin="8,0,0,0"/>
+                <TextBox x:Name="Player" MaxLength="16" Tag="{DynamicResource Ui.PublicPlayerHint}" PreviewKeyDown="PlayerKey"/>
+              </DockPanel>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource WinUiSubtleButton}" Content="{DynamicResource Ui.Remove}" Tag="skin" Click="ClearTexture" />
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.WallpaperChoose}" Tag="skin" Click="PickTexture" />
+                <Image Width="56" Height="52" x:Name="Skin" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,14,0">
+                  <Image.Style>
+                    <Style TargetType="Image">
+                      <Style.Triggers>
+                        <Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Image.Style>
+                </Image>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock Text="{DynamicResource Ui.LocalSkin}" FontWeight="SemiBold"/>
+                  <CheckBox x:Name="Slim" Content="{DynamicResource Ui.SlimAlex}" Margin="0,5,0,0"/>
+                </StackPanel>
+              </DockPanel>
+              <Border Height="1" Background="{DynamicResource NexoSeparatorBrush}" Margin="0,12"/>
+              <DockPanel>
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource WinUiSubtleButton}" Content="{DynamicResource Ui.Remove}" Tag="cape" Click="ClearTexture" />
+                <Button DockPanel.Dock="Right" VerticalAlignment="Center" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.WallpaperChoose}" Tag="cape" Click="PickTexture" />
+                <Image Width="56" Height="40" x:Name="Cape" RenderOptions.BitmapScalingMode="NearestNeighbor" Margin="0,0,14,0">
+                  <Image.Style>
+                    <Style TargetType="Image">
+                      <Style.Triggers>
+                        <Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Image.Style>
+                </Image>
+                <TextBlock Text="{DynamicResource Ui.LocalCape}" FontWeight="SemiBold" VerticalAlignment="Center"/>
+              </DockPanel>
+              <CheckBox x:Name="OnlyMissing" Content="{DynamicResource Ui.FillMissingAppearance}" Margin="0,14,0,0"/>
+              <TextBlock x:Name="Info" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                         Margin="0,8,0,0" Visibility="Collapsed"/>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</local:WorkspacePanel>

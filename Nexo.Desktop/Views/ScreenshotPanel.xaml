@@ -1,0 +1,112 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.ScreenshotPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" xmlns:ctrl="clr-namespace:Nexo.Desktop.Controls">
+  <local:WorkspacePanel.Resources>
+    <Style x:Key="ThumbnailNote" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource NexoTextSecondaryBrush}"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+    <DataTemplate x:Key="LocalNote">
+      <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource ThumbnailNote}"/>
+    </DataTemplate>
+    <DataTemplate x:Key="WebNote">
+      <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}" Style="{StaticResource ThumbnailNote}"/>
+    </DataTemplate>
+  </local:WorkspacePanel.Resources>
+  <DockPanel>
+    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,10">
+      <CheckBox DockPanel.Dock="Left" x:Name="ShowFiles" Margin="0,0,14,0" VerticalAlignment="Center"
+                Click="ToggleSidebar" Content="{DynamicResource Ui.ShotStrip}"/>
+      <TextBlock DockPanel.Dock="Right" x:Name="Counter" VerticalAlignment="Center" Foreground="{DynamicResource NexoTextSecondaryBrush}"/>
+      <TextBlock x:Name="Caption" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,10,0" />
+    </DockPanel>
+    <StackPanel DockPanel.Dock="Bottom">
+      <TextBlock x:Name="Status" Foreground="{DynamicResource NexoTextSecondaryBrush}" HorizontalAlignment="Center" Margin="0,8" TextTrimming="CharacterEllipsis"/>
+      <Border x:Name="Actions" Style="{StaticResource WinUiCard}" HorizontalAlignment="Center" Padding="4">
+        <StackPanel Orientation="Horizontal">
+          <StackPanel.Resources>
+            <Style TargetType="Button" BasedOn="{StaticResource WinUiSubtleButton}">
+              <Setter Property="Width" Value="36"/>
+              <Setter Property="Height" Value="30"/>
+              <Setter Property="Padding" Value="0"/>
+              <Setter Property="HorizontalContentAlignment" Value="Center"/>
+              <Setter Property="VerticalContentAlignment" Value="Center"/>
+              <Setter Property="AutomationProperties.Name" Value="{Binding ToolTip,RelativeSource={RelativeSource Self}}"/>
+              <EventSetter Event="Click" Handler="ActivateAction"/>
+            </Style>
+            <Style TargetType="Path">
+              <Setter Property="Width" Value="16"/>
+              <Setter Property="Height" Value="16"/>
+              <Setter Property="Stroke" Value="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}"/>
+              <Setter Property="StrokeThickness" Value="1.4"/>
+              <Setter Property="StrokeStartLineCap" Value="Round"/>
+              <Setter Property="StrokeEndLineCap" Value="Round"/>
+              <Setter Property="StrokeLineJoin" Value="Round"/>
+            </Style>
+          </StackPanel.Resources>
+          <Button Tag="prev" x:Name="Prev"
+                  ToolTip="{DynamicResource Ui.PrevShot}" AutomationProperties.AcceleratorKey="←">
+            <Path Data="M10,2 L4,8 10,14"/>
+          </Button>
+          <Button Tag="next" x:Name="Next"
+                  ToolTip="{DynamicResource Ui.NextShot}" AutomationProperties.AcceleratorKey="→">
+            <Path Data="M5,2 L11,8 5,14"/>
+          </Button>
+          <Border Background="{DynamicResource NexoSeparatorBrush}" Width="1" Height="18" Margin="4,0"/>
+          <Button Tag="fit"
+                  ToolTip="{DynamicResource Ui.ZoomFit}" AutomationProperties.AcceleratorKey="0">
+            <Path Data="M1,6 V1 H6 M10,1 H15 V6 M15,10 V15 H10 M6,15 H1 V10 M5,5 H11 V11 H5 Z"/>
+          </Button>
+          <Button Tag="actual"
+                  ToolTip="{DynamicResource Ui.ZoomActual}" AutomationProperties.AcceleratorKey="1">
+            <TextBlock FontWeight="SemiBold" Text="1:1"/>
+          </Button>
+          <Border Background="{DynamicResource NexoSeparatorBrush}" Width="1" Height="18" Margin="4,0"/>
+          <Button Tag="copy" x:Name="CopyImage"
+                  ToolTip="{DynamicResource Ui.CopyImage}" AutomationProperties.AcceleratorKey="Ctrl+C">
+            <Path Data="M5,5 H14 V15 H5 Z M2,11 H1 V1 H10 V2"/>
+          </Button>
+          <Button Tag="save" x:Name="SaveImage"
+                  ToolTip="{DynamicResource Ui.SaveCopyAs}" AutomationProperties.AcceleratorKey="Ctrl+S">
+            <Path Data="M8,1 V10 M4,6 L8,10 12,6 M1,11 V15 H15 V11"/>
+          </Button>
+          <Button Tag="folder" x:Name="Folder"
+                  ToolTip="{DynamicResource Ui.OpenFolder3}">
+            <Path Data="M1,13.5 V2 H6 L8,4.5 H14 V6 M1,13.5 L3,7 H15 L13,13.5 Z"/>
+          </Button>
+          <Button Tag="original" x:Name="Original" Visibility="Collapsed"
+                  ToolTip="{DynamicResource Ui.GalleryOriginal}">
+            <Path Data="M8,2 H2 V14 H14 V8 M8,8 L15,1 M9,1 H15 V7"/>
+          </Button>
+          <Button Tag="reload"
+                  ToolTip="{DynamicResource Ui.Refresh}" AutomationProperties.AcceleratorKey="F5">
+            <Path Data="M14,6 A6,6 0 1 0 14,10 M14,1 V6 H9"/>
+          </Button>
+          <Button Tag="trash" x:Name="Trash" Foreground="{DynamicResource NexoRedBrush}"
+                  ToolTip="{DynamicResource Ui.MoveToRecycleBin}" AutomationProperties.AcceleratorKey="Delete">
+            <Path Data="M1,4 H15 M6,4 V1 H10 V4 M3,4 L4,15 H12 L13,4 M6.5,7 V12 M9.5,7 V12"/>
+          </Button>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+    <ListBox x:Name="Files" Style="{StaticResource WinUiPanelList}" Tag="{StaticResource LocalNote}" DockPanel.Dock="Left" Visibility="Collapsed" Width="196" Margin="0,0,10,0" SelectionChanged="ChooseFile">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <StackPanel ToolTip="{Binding Name}">
+            <Image Height="88" Stretch="Uniform" Loaded="ThumbnailLoaded" DataContextChanged="ThumbnailChanged"
+                   IsVisibleChanged="ThumbnailChanged" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <TextBlock Text="{Binding Name}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+            <ContentPresenter Content="{Binding}" ContentTemplate="{Binding RelativeSource={RelativeSource AncestorType=ListBox}, Path=Tag}"/>
+          </StackPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+    <Border Style="{StaticResource WinUiCard}" Padding="6">
+      <ctrl:ZoomSurface x:Name="Surface">
+        <Image x:Name="Photo" Stretch="Fill" RenderOptions.BitmapScalingMode="HighQuality" MouseLeftButtonDown="PhotoClick"/>
+      </ctrl:ZoomSurface>
+    </Border>
+  </DockPanel>
+</local:WorkspacePanel>

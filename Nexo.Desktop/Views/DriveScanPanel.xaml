@@ -1,0 +1,52 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.DriveScanPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" >
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <DockPanel Margin="0,0,0,12">
+        <Button x:Name="Scan" DockPanel.Dock="Right" Content="{DynamicResource Ui.ScanBegin}" Click="RunScan" Style="{StaticResource WinUiPrimaryButton}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        <Button x:Name="Choose" DockPanel.Dock="Right" Content="{DynamicResource Ui.ChooseFolder}" Click="ChooseRoot" Style="{StaticResource WinUiSecondaryButton}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+        <CheckBox x:Name="AllDrives" DockPanel.Dock="Left" VerticalAlignment="Center" IsChecked="True" Margin="0,0,10,0"
+                  Content="{DynamicResource Ui.SelectAll}" Click="SelectDrives"/>
+        <ScrollViewer MaxHeight="78" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+          <WrapPanel x:Name="Drives" VerticalAlignment="Center"/>
+        </ScrollViewer>
+      </DockPanel>
+      <DockPanel Margin="0,0,0,10">
+        <ComboBox x:Name="Kind" Width="140" Margin="0,0,10,0" SelectedIndex="0" SelectionChanged="FilterChanged">
+          <ComboBoxItem Content="{DynamicResource Ui.All}"/>
+          <ComboBoxItem Content="{DynamicResource Ui.ScanGame}"/>
+          <ComboBoxItem Content="Java"/>
+        </ComboBox>
+        <TextBox x:Name="Filter" Tag="{DynamicResource Ui.ScanFilter}" TextChanged="FilterChanged"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <ProgressBar x:Name="BusyBar" Height="3" IsIndeterminate="True" Visibility="Collapsed"/>
+      <TextBlock x:Name="Notice" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"
+                 Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,7,0,10"/>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="Use" Style="{StaticResource WinUiPrimaryButton}" Click="Add" Content="{DynamicResource Ui.AddFolder}"/>
+        <Button DockPanel.Dock="Right" x:Name="Copy" Style="{StaticResource WinUiSecondaryButton}" Click="Migrate" Margin="0,0,8,0" Content="{DynamicResource Ui.MigrateGame}"/>
+        <Button x:Name="Stop" Style="{StaticResource WinUiSecondaryButton}" Click="Cancel" HorizontalAlignment="Left" Content="{DynamicResource Ui.Close}"/>
+      </DockPanel>
+    </StackPanel>
+    <Grid>
+      <ListBox x:Name="Results" Style="{StaticResource WinUiPanelList}" SelectionChanged="Selection">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <StackPanel Margin="6,6">
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding Path}" ToolTip="{Binding Path}" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource NexoTextSecondaryBrush}"/>
+            </StackPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <TextBlock x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False"
+                 Foreground="{DynamicResource NexoTextSecondaryBrush}" Text="{DynamicResource Ui.ScanNothing}"
+                 TextWrapping="Wrap" TextAlignment="Center" Margin="14"
+                 Visibility="{Binding HasItems,ElementName=Results,Converter={StaticResource InvBoolToVis}}"/>
+    </Grid>
+  </DockPanel>
+</local:WorkspacePanel>

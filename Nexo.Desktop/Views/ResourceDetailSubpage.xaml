@@ -1,0 +1,245 @@
+<UserControl xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
+             x:Class="Nexo.Desktop.Views.ResourceDetailSubpage"
+             xmlns:ctrl="clr-namespace:Nexo.Desktop.Controls"
+             xmlns:ui="clr-namespace:Nexo.Desktop"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+  <ScrollViewer x:Name="ResourceBody" VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="0,0,4,0">
+      <!-- Resource header and actions -->
+      <Border Style="{StaticResource WinUiCard}" Padding="18" Margin="0,0,0,12">
+        <StackPanel>
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Image Width="56" Height="56" HorizontalAlignment="Left" VerticalAlignment="Top"
+                   ctrl:ResourceArtwork.Item="{Binding SelectedResource}" RenderOptions.BitmapScalingMode="HighQuality"/>
+            <StackPanel Margin="70,0,12,0">
+              <TextBlock Text="{Binding SelectedResource.DisplayTitle}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
+              <TextBlock Text="{Binding SelectedResource.Description}" FontSize="12.5"
+                         Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,5,0,0" />
+              <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                <TextBlock Text="{ui:FormatLabel Source, Path=SelectedResource.Source}" FontSize="11.5"
+                           Foreground="{DynamicResource NexoTextMutedBrush}" Margin="0,0,14,0" />
+                <TextBlock Text="{Binding SelectedResourceDownloadsLabel}" FontSize="11.5"
+                           Foreground="{DynamicResource NexoTextMutedBrush}"
+                           Visibility="{Binding SelectedResourceDownloadsLabel, Converter={StaticResource StrToVis}}" />
+              </StackPanel>
+            </StackPanel>
+            <StackPanel Grid.Column="1" VerticalAlignment="Top">
+              <ComboBox ItemsSource="{Binding FavoriteFolders}" SelectedItem="{Binding CurrentFavoriteFolder}"
+                        DisplayMemberPath="Label" MinWidth="135" MaxWidth="195" Margin="0,0,0,6" />
+              <Button Style="{StaticResource WinUiSecondaryButton}" HorizontalAlignment="Stretch"
+                      Command="{Binding ToggleFavoriteResourceCommand}" AutomationProperties.Name="{Binding SelectedResourceFavoriteLabel}">
+                <StackPanel Orientation="Horizontal">
+                  <ctrl:FavoriteStar x:Name="ResourceStar" IsFilled="{Binding SelectedInFavoriteFolder}" Margin="0,0,5,0" />
+                  <TextBlock Text="{Binding SelectedResourceFavoriteLabel}" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <DockPanel Visibility="{Binding SelectedInFavoriteFolder, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+            <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0"
+                    Command="{Binding SaveFavoriteNoteCommand}" Content="{DynamicResource Ui.SaveNote}" />
+            <TextBox Text="{Binding FavoriteNote, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.AddANoteToThisFavorite}" />
+          </DockPanel>
+          <Border Style="{StaticResource WinUiSeparator}" Margin="0,12" />
+
+          <WrapPanel>
+            <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,5" Margin="0,0,6,6"
+                    IsEnabled="{Binding CanOpenSelectedResourceWebPage}"
+                    Command="{Binding OpenSelectedResourceWebPageCommand}" Content="{DynamicResource Ui.OpenWebsite}" />
+            <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,5" Margin="0,0,6,6"
+                    Command="{Binding OpenSelectedResourceMcModCommand}" Content="{DynamicResource Ui.MCWiki}" />
+            <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,5" Margin="0,0,6,6"
+                    Click="PreviewGallery" x:Name="Gallery" Content="{DynamicResource Ui.Screenshots}" />
+            <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,5" Margin="0,0,6,6"
+                    Click="OnCopyNameClick" Content="{DynamicResource Ui.CopyName}" />
+            <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,5" Margin="0,0,6,6"
+                    Click="OnCopyLinkClick" Content="{DynamicResource Ui.CopyLink}" />
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- Target Instance / World Picker + Dependency Confirmation + File Version List -->
+      <Border Style="{StaticResource WinUiCard}" Padding="18">
+        <StackPanel>
+          <Grid Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Ui.ChooseAFileToInstall}" FontSize="14" FontWeight="SemiBold" />
+              <TextBlock Text="{Binding SelectedDownloadFileLabel}" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedDownloadFileLabel}" FontSize="11.5"
+                         Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,2,0,0" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+              <Button x:Name="Relations" Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0"
+                      Visibility="{Binding IsSelectedMod, Converter={StaticResource BoolToVis}}"
+                      IsEnabled="{Binding CanSaveResourceFile}" Click="PreviewRelations" Content="{DynamicResource Ui.ModGraph}" />
+              <Button Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0"
+                      Visibility="{Binding IsSelectedModpack, Converter={StaticResource BoolToVis}}"
+                      IsEnabled="{Binding CanInstallSelectedResource}" Click="PreviewPack" Content="{DynamicResource Ui.PreviewPack}" />
+              <Button Style="{StaticResource WinUiSecondaryButton}" Margin="8,0"
+                      IsEnabled="{Binding CanSaveResourceFile}" Command="{Binding SaveResourceFileCommand}" Content="{DynamicResource Ui.SaveAs}" />
+              <Button Style="{StaticResource WinUiPrimaryButton}" IsEnabled="{Binding CanInstallSelectedResource}"
+                      Visibility="{Binding ResourceNeedsGame, Converter={StaticResource InvBoolToVis}}"
+                      Command="{Binding InstallSelectedResourceCommand}" Content="{DynamicResource Ui.InstallSelected}" />
+              <Button Style="{StaticResource WinUiPrimaryButton}" Visibility="{Binding ResourceNeedsGame, Converter={StaticResource BoolToVis}}"
+                      Command="{Binding ChooseResourceGameCommand}" Content="{Binding ResourceGameAction}" />
+            </StackPanel>
+          </Grid>
+
+          <!-- Target Instance Selector (for Mod / Shader / ResourcePack / DataPack / World) -->
+          <Grid Visibility="{Binding ShowDlInstanceTarget, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="110" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{DynamicResource Ui.GameVersion2}" VerticalAlignment="Center" FontSize="12.5" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding Instances}" SelectedValuePath="Id" SelectedValue="{Binding SelectedInstanceId, Mode=TwoWay}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <!-- Datapack target world picker -->
+          <Grid Visibility="{Binding ShowDatapackTarget, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="110" />
+              <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{DynamicResource Ui.TargetWorld}" VerticalAlignment="Center" FontSize="12.5" />
+            <ComboBox Grid.Column="1" ItemsSource="{Binding DownloadDatapackWorlds}" SelectedItem="{Binding SelectedDatapackWorld}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate>
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+
+          <!-- Compatibility Warning -->
+          <Border Visibility="{Binding HasSelectedFileCompatibilityNotice, Converter={StaticResource BoolToVis}}"
+                  Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="5" Padding="10,7" Margin="0,0,0,10">
+            <TextBlock Text="{Binding SelectedFileCompatibilityNotice}" FontSize="11.5"
+                       Foreground="{DynamicResource NexoAmberBrush}" TextWrapping="Wrap" />
+          </Border>
+
+          <!-- PCL 1:1 Required Dependencies Info & Confirmation Prompt -->
+          <Border Visibility="{Binding HasSelectedResourceDependencies, Converter={StaticResource BoolToVis}}"
+                  Background="{DynamicResource NexoAccentSoftBrush}" CornerRadius="5" Padding="10,8" Margin="0,0,0,10">
+            <StackPanel>
+              <TextBlock Text="{Binding SelectedResourceDependenciesLabel}" FontSize="12" FontWeight="SemiBold"
+                         Foreground="{DynamicResource NexoAccentBrush}" TextWrapping="Wrap" />
+              <ItemsControl ItemsSource="{Binding DependencyLinks}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate>
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Padding="8,4" Margin="0,5,6,0"
+                            MaxWidth="300" ToolTip="{Binding Title}" CommandParameter="{Binding}"
+                            Command="{Binding DataContext.OpenDependencyCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
+                      <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="11.5" />
+                    </Button>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+              <WrapPanel Visibility="{Binding IsCheckingDependencies, Converter={StaticResource BoolToVis}}" Margin="0,8,0,0">
+                <TextBlock Text="{DynamicResource Ui.CheckingDependencies}" VerticalAlignment="Center" FontSize="12" Margin="0,0,8,0" />
+                <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,4" Command="{Binding CancelDependencyCheckCommand}" Content="{DynamicResource Ui.Cancel}" />
+              </WrapPanel>
+              <dialogs:ModalPrompt IsOpen="{Binding IsDependencyPromptOpen, Mode=OneWay}" Header="{DynamicResource Ui.EditConfirm}"
+                                   DismissCommand="{Binding CancelDependencyCheckCommand}">
+                <DataTemplate>
+                  <StackPanel>
+                    <TextBlock Text="{Binding DependencySummary}" FontSize="12" TextWrapping="Wrap" Margin="0,0,0,6" />
+                    <WrapPanel>
+                      <Button Style="{StaticResource WinUiPrimaryButton}" Padding="11,5" FontSize="12" Margin="0,0,8,4"
+                              Visibility="{Binding HasInstallableDependencies, Converter={StaticResource BoolToVis}}"
+                              Command="{Binding InstallWithDependenciesCommand}" Content="{DynamicResource Ui.IncludeDependencies}" />
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Padding="11,5" FontSize="12" Margin="0,0,8,4"
+                              Command="{Binding InstallWithoutDependenciesCommand}" Content="{DynamicResource Ui.ThisFileOnly}" />
+                      <Button Style="{StaticResource WinUiSubtleButton}" Padding="11,5" FontSize="12" Margin="0,0,0,4"
+                              Command="{Binding CancelDependencyCheckCommand}" Content="{DynamicResource Ui.Cancel}" />
+                    </WrapPanel>
+                  </StackPanel>
+                </DataTemplate>
+              </dialogs:ModalPrompt>
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,8" />
+
+          <!-- PCL 1:1 Resource Detail File Version Filters (MC Version / Loader / Channel) -->
+          <WrapPanel Visibility="{Binding HasAnyRawDownloadFiles, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+            <ComboBox ItemsSource="{Binding DetailFileMcVersions}" SelectedItem="{Binding DetailFileMcVersionFilter}"
+                      MinWidth="112" Margin="0,0,6,4" />
+            <ComboBox ItemsSource="{Binding DetailFileLoaders}" SelectedItem="{Binding DetailFileLoaderFilter}"
+                      MinWidth="112" Margin="0,0,6,4" />
+            <ComboBox ItemsSource="{Binding DetailFileChannels}" SelectedItem="{Binding DetailFileChannelFilter}"
+                      MinWidth="104" Margin="0,0,6,4" />
+            <Button Style="{StaticResource WinUiSubtleButton}" Padding="8,4" FontSize="11.5" Margin="0,0,0,4"
+                    Command="{Binding ResetDetailFileFiltersCommand}" Content="{DynamicResource Ui.ResetFilters2}" />
+          </WrapPanel>
+
+          <TextBlock Visibility="{Binding IsLoadingDownloadFiles, Converter={StaticResource BoolToVis}}"
+                     Text="{DynamicResource Ui.LoadingAvailableFiles}" FontSize="12" HorizontalAlignment="Center" Margin="0,12"
+                     Foreground="{DynamicResource NexoTextMutedBrush}" />
+
+          <StackPanel Visibility="{Binding IsNoDownloadFiles, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" Margin="0,12">
+            <TextBlock Text="{Binding DownloadFilesEmptyHint}" FontSize="12" Foreground="{DynamicResource NexoTextMutedBrush}" />
+            <Button Style="{StaticResource WinUiSubtleButton}" Content="{DynamicResource Ui.Retry2}" HorizontalAlignment="Center"
+                    Margin="0,6,0,0" Command="{Binding ReloadResourceFilesCommand}" />
+          </StackPanel>
+
+          <ListBox Style="{StaticResource WinUiListBox}"
+                   ctrl:ControlMotion.Reveal="True" Visibility="{Binding IsLoadingDownloadFiles, Converter={StaticResource InvBoolToVis}}"
+                   ItemsSource="{Binding DownloadFileVersions}" ScrollViewer.CanContentScroll="True"
+                   ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                   VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                   SelectedItem="{Binding SelectedDownloadFile}"
+                   MaxHeight="420">
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,12,0">
+                    <StackPanel Orientation="Horizontal">
+                      <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold" />
+                      <Border Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="4" Padding="5,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding Channel}" FontSize="10" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Text="{Binding FileName}" FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
+                               Foreground="{DynamicResource NexoTextMutedBrush}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0" />
+                    <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                      <TextBlock Text="{Binding MinecraftVersionsLabel}" FontSize="10.5" Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,0,10,0" />
+                      <TextBlock Text="{Binding LoadersLabel}" FontSize="10.5" Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    </StackPanel>
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Text="{Binding SizeLabel}" FontSize="11.5"
+                             FontFamily="{StaticResource NexoMonoFontFamily}"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" />
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+  </Grid>
+</UserControl>

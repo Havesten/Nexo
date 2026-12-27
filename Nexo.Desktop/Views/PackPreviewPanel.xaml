@@ -1,0 +1,71 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.PackPreviewPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" >
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock x:Name="Header" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,4"/>
+      <TextBlock x:Name="Summary" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+      <ProgressBar x:Name="Progress" Height="4" IsIndeterminate="True" Margin="0,10,0,0" Maximum="1"/>
+      <DockPanel Margin="0,14,0,10">
+        <Button x:Name="Relations" DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Margin="12,0,0,0"
+                Content="{DynamicResource Ui.ModGraph}" IsEnabled="False" Click="ViewRelations"/>
+        <CheckBox x:Name="OnlyMods" Content="{DynamicResource Ui.PackOnlyMods}" VerticalAlignment="Center"
+                  DockPanel.Dock="Right" Margin="14,0,0,0" Click="Filter" IsChecked="True"/>
+        <TextBox x:Name="Search" Tag="{DynamicResource Ui.PackSearchDetails}" TextChanged="Filter"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+      <DockPanel>
+        <Button x:Name="Resolve" DockPanel.Dock="Right" Visibility="Collapsed" Content="{DynamicResource Ui.PackDescribe}"
+                Style="{StaticResource WinUiSubtleButton}" Click="ResolveFiles" Margin="6,0,0,0"/>
+        <Button x:Name="Site" DockPanel.Dock="Right" Visibility="Collapsed" Content="{DynamicResource Ui.OpenWebsite}"
+                Style="{StaticResource WinUiSubtleButton}" Click="OpenSite" Margin="6,0,0,0"/>
+        <TextBlock x:Name="Status" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="64" TextTrimming="CharacterEllipsis"
+                   ToolTip="{Binding RelativeSource={RelativeSource Self},Path=Text}" Foreground="{DynamicResource NexoTextSecondaryBrush}"/>
+      </DockPanel>
+      <DockPanel Margin="0,10,0,0">
+        <Button x:Name="Install" DockPanel.Dock="Right" Style="{StaticResource WinUiPrimaryButton}" Content="{DynamicResource Ui.Install4}"
+                Click="Accept" Margin="8,0,0,0" IsEnabled="False"/>
+        <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Cancel}"
+                Click="Dismiss" Margin="12,0,0,0"/>
+        <TextBlock Text="{DynamicResource Ui.VersionName}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+        <TextBox x:Name="CustomName" Tag="{DynamicResource Ui.PackNameHint}" MaxLength="240"/>
+      </DockPanel>
+    </StackPanel>
+    <ListBox x:Name="Rows" Style="{StaticResource WinUiPanelList}" SelectionChanged="Selected" PreviewKeyDown="RowKey">
+      <ListBox.ItemTemplate>
+        <DataTemplate>
+          <DockPanel Margin="{Binding Indent}" Background="Transparent" MouseLeftButtonUp="RowClick">
+            <DockPanel.ToolTip>
+              <TextBlock Text="{Binding Description}" MaxWidth="440" MaxHeight="230" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" />
+            </DockPanel.ToolTip>
+            <Image Width="32" Height="32" Margin="0,0,9,0" Loaded="IconReady" DataContextChanged="IconChanged">
+              <Image.Style>
+                <Style TargetType="Image">
+                  <Style.Triggers>
+                    <Trigger Property="Source" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                  </Style.Triggers>
+                </Style>
+              </Image.Style>
+            </Image>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" MinWidth="72" TextAlignment="Right" VerticalAlignment="Center" Margin="8,0,0,0" />
+            <TextBlock DockPanel.Dock="Right" Text="{Binding Source}" Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" Margin="8,0,0,0"/>
+            <StackPanel>
+              <TextBlock Text="{Binding Caption}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+              <TextBlock Text="{Binding Detail}" Foreground="{DynamicResource NexoTextMutedBrush}" FontSize="11" TextTrimming="CharacterEllipsis">
+                <TextBlock.Style>
+                  <Style TargetType="TextBlock">
+                    <Style.Triggers>
+                      <Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </TextBlock.Style>
+              </TextBlock>
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</local:WorkspacePanel>

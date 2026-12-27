@@ -1,0 +1,101 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.PackChangesPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" >
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Top">
+      <TextBlock x:Name="Header" FontSize="17" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,12"/>
+      <StackPanel x:Name="Selectors">
+        <DockPanel>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.LocalFileSource}" Style="{StaticResource WinUiSecondaryButton}"
+                  Click="PickArchive" Margin="8,0,0,0"/>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.PackIdentify}" Style="{StaticResource WinUiSecondaryButton}"
+                  ToolTip="Modrinth / CurseForge" Click="Identify" Margin="8,0,0,0"/>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.Search}" Click="Search" Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0"/>
+          <TextBox x:Name="Query" MaxLength="512" Tag="{DynamicResource Ui.PackVersionHint}" KeyDown="SearchKey"/>
+        </DockPanel>
+        <Grid x:Name="Choices" Margin="0,10,0,0"
+              Visibility="{Binding HasItems,ElementName=Projects,Converter={StaticResource BoolToVis}}">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition/><ColumnDefinition Width="1.25*"/><ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <ComboBox x:Name="Projects" DisplayMemberPath="Name" SelectionChanged="ProjectChanged" ToolTip="{DynamicResource Ui.PackChooseProject}"
+                    AutomationProperties.Name="{DynamicResource Ui.PackChooseProject}"/>
+          <ComboBox x:Name="Versions" DisplayMemberPath="Name" Grid.Column="1" SelectionChanged="VersionChanged" Margin="8,0,0,0"
+                    VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" ScrollViewer.CanContentScroll="True"
+                    IsEnabled="{Binding HasItems,RelativeSource={RelativeSource Self}}" ToolTip="{DynamicResource Ui.ChooseVersion2}"
+                    AutomationProperties.Name="{DynamicResource Ui.ChooseVersion2}">
+            <ComboBox.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel/></ItemsPanelTemplate></ComboBox.ItemsPanel>
+          </ComboBox>
+          <Button x:Name="Compare" Grid.Column="2" Content="{DynamicResource Ui.PackCompare}" Click="CompareFiles"
+                  Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0"/>
+        </Grid>
+      </StackPanel>
+      <ProgressBar x:Name="Progress" Height="3" Margin="0,10,0,0" IsIndeterminate="True" Maximum="1" Visibility="Collapsed"/>
+      <TextBlock x:Name="Summary" Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,11,0,8"
+                 MaxHeight="64" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+      <DockPanel Margin="0,0,0,10" x:Name="Filters" Visibility="Collapsed">
+        <CheckBox DockPanel.Dock="Right" x:Name="Keep" Content="{DynamicResource Ui.PackKeep}" VerticalAlignment="Center" Margin="14,0,0,0"
+                  Click="ToggleKeep" IsChecked="True"/>
+        <CheckBox DockPanel.Dock="Right" x:Name="Edits" Content="{DynamicResource Ui.PackLocalEdits}" VerticalAlignment="Center" Click="Filter" Margin="14,0,0,0"/>
+        <TextBox x:Name="PathQuery" Tag="{DynamicResource Ui.PackFileSearch}" TextChanged="Filter"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <TextBlock x:Name="Notice" TextWrapping="Wrap" MaxHeight="64" TextTrimming="CharacterEllipsis"
+                 ToolTip="{Binding RelativeSource={RelativeSource Self},Path=Text}" Margin="0,0,0,10"/>
+      <DockPanel>
+        <Button DockPanel.Dock="Right" x:Name="Apply" Content="{DynamicResource Ui.PackApply}" Style="{StaticResource WinUiPrimaryButton}" Click="Commit" Margin="8,0,0,0"/>
+        <Button DockPanel.Dock="Right" x:Name="Link" Visibility="Collapsed" Content="{DynamicResource Ui.PackBind}"
+                ToolTip="{DynamicResource Ui.PackLinkHint}" Style="{StaticResource WinUiSecondaryButton}" Click="Commit" Margin="8,0,0,0"/>
+        <Button DockPanel.Dock="Right" x:Name="Stop" Content="{DynamicResource Ui.Close}" Style="{StaticResource WinUiSecondaryButton}" Click="Dismiss"/>
+        <Button x:Name="Restore" Content="{DynamicResource Ui.PackRestore}" HorizontalAlignment="Left"
+                Style="{StaticResource WinUiSubtleButton}" Click="RestoreCurrent"/>
+      </DockPanel>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" x:Name="PreviewPane" Visibility="Collapsed" Margin="0,6,0,0">
+      <DockPanel Margin="0,0,0,4">
+        <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Click="ClosePreviewClick"
+                Content="{DynamicResource Ui.Close}" Padding="8,2"/>
+        <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Ui.PackDiffLegend}" Margin="8,0"
+                   Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="PreviewTitle" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <TextBox x:Name="PreviewText" IsReadOnly="True" Height="110" FontFamily="Consolas" FontSize="12"
+               VerticalContentAlignment="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"/>
+    </StackPanel>
+    <Grid>
+      <ListBox x:Name="Rows" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" Style="{StaticResource WinUiPanelList}">
+        <ListBox.ItemTemplate>
+          <DataTemplate>
+            <DockPanel Margin="6,5" ToolTip="{Binding Item.Name}">
+              <ComboBox DockPanel.Dock="Right" Margin="10,0,0,0" MinWidth="136" SelectedIndex="{Binding Choice,Mode=TwoWay}"
+                        Visibility="{Binding VersionConflict,Converter={StaticResource BoolToVis}}">
+                <ComboBoxItem Content="保留本地版本" />
+                <ComboBoxItem Content="使用整合包版本" />
+                <ComboBoxItem Content="禁用旧版本" />
+              </ComboBox>
+              <CheckBox Content="{DynamicResource Ui.PackKeepSingle}" DockPanel.Dock="Right" VerticalAlignment="Center"
+                        Visibility="{Binding KeepFile,Converter={StaticResource BoolToVis}}" IsChecked="{Binding Keep,Mode=TwoWay}" Margin="12,0,0,0"/>
+              <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Click="PreviewConfig"
+                      Padding="8,2" Content="{DynamicResource Ui.PackCompare}" Margin="8,0,0,0"
+                      Visibility="{Binding Previewable,Converter={StaticResource BoolToVis}}"/>
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" VerticalAlignment="Center" Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="12,0,0,0"/>
+              <TextBlock DockPanel.Dock="Left" Text="{Binding Action}" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,12,0"/>
+              <TextBlock Text="{Binding Item.Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            </DockPanel>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+      <StackPanel x:Name="Empty" VerticalAlignment="Center" HorizontalAlignment="Center"
+                  IsHitTestVisible="False" Margin="14"
+                  Visibility="{Binding HasItems,ElementName=Rows,Converter={StaticResource InvBoolToVis}}">
+        <Path Data="M2,6 L12,1 L22,6 L22,18 L12,23 L2,18 Z M2,6 L12,11 L22,6 M12,11 V23 M7,3.5 L17,8.5 V14"
+              Width="34" Height="36" Stretch="Uniform" Stroke="{DynamicResource NexoTextMutedBrush}"
+              StrokeThickness="1.7" StrokeLineJoin="Round" StrokeEndLineCap="Round" Margin="0,0,0,12"/>
+        <TextBlock x:Name="EmptyHint" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                   TextAlignment="Center" TextWrapping="Wrap" Text="{DynamicResource Ui.PackVersionHint}"/>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+</local:WorkspacePanel>

@@ -1,0 +1,9 @@
+Nexo
+Copyright (c) 2026 Nexo Project
+
+The Minecraft server status reader is adapted from the PCL Community launcher
+under the Apache License, Version 2.0.
+
+The version constraint logic is adapted from the community launcher.
+MavenComparableVersion is derived from Apache Maven ComparableVersion,
+licensed under the Apache License, Version 2.0.

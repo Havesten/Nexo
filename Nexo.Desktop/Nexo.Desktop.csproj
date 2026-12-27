@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Nexo.Desktop</RootNamespace>
+    <AssemblyName>Nexo</AssemblyName>
+    <AssemblyTitle>Nexo Open</AssemblyTitle>
+    <Company>Nexo Project</Company>
+    <Product>Nexo Open</Product>
+    <ApplicationIcon>Assets\nexo.ico</ApplicationIcon>
+    <Description>Nexo — Independent Minecraft Launcher</Description>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+
+    <!-- Framework-dependent single-file publish. Requires .NET 10 Windows Desktop Runtime. -->
+    <RuntimeIdentifiers>win-x64;win-arm64</RuntimeIdentifiers>
+    <PublishSingleFile>true</PublishSingleFile>
+    <EnableCompressionInSingleFile Condition="'$(SelfContained)' == 'true'">true</EnableCompressionInSingleFile>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
+    <SelfContained>false</SelfContained>
+    <PublishTrimmed>false</PublishTrimmed>
+    <PublishReadyToRun>false</PublishReadyToRun>
+    <UseAppHost>true</UseAppHost>
+    <DebugType Condition="'$(Configuration)' == 'Release'">none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nexo.Tests" />
+    <Resource Include="Assets\nexo-icon.png" />
+    <Resource Include="Assets\Versions\*.png" />
+    <Resource Include="Assets\nexo.ico" />
+    <NexoText Include="Localization\Strings.json;Localization\Hints\zh-CN.txt;Localization\Hints\en-US.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Nexo.Core\Nexo.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CommunityToolkit.Mvvm" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+  </ItemGroup>
+
+  <Target Name="SelectNexoRuntimeFiles" BeforeTargets="_ComputeFilesToBundle">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(ResolvedFileToPublish.Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+</Project>

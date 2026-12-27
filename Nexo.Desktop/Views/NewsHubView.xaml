@@ -1,0 +1,85 @@
+<UserControl x:Class="Nexo.Desktop.Views.NewsHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid Margin="0">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="Auto" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+
+    <Grid Grid.Row="0" Margin="0,0,0,12">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="*" />
+        <ColumnDefinition Width="Auto" />
+      </Grid.ColumnDefinitions>
+      <TextBlock Text="{DynamicResource Ui.MinecraftNews}" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+      <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" VerticalAlignment="Center"
+              Command="{Binding RefreshLauncherNewsCommand}" Content="{DynamicResource Ui.RefreshNews}" />
+    </Grid>
+
+    <Grid Grid.Row="1">
+      <Border Visibility="{Binding IsLoadingNews, Converter={StaticResource BoolToVis}}"
+              Style="{StaticResource WinUiCard}" Padding="24" VerticalAlignment="Top">
+        <TextBlock Text="{DynamicResource Ui.LoadingLatestNews}" FontSize="12.5" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+      </Border>
+
+      <Border Visibility="{Binding HasNewsError, Converter={StaticResource BoolToVis}}"
+              Style="{StaticResource WinUiCard}" Padding="20" VerticalAlignment="Top">
+        <StackPanel HorizontalAlignment="Center">
+          <TextBlock Text="{Binding NewsErrorMessage}" FontSize="12.5" TextWrapping="Wrap"
+                     Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,0,0,10" />
+          <Button Style="{StaticResource WinUiPrimaryButton}" HorizontalAlignment="Center"
+                  Command="{Binding RefreshLauncherNewsCommand}" Content="{DynamicResource Ui.Reload}" />
+        </StackPanel>
+      </Border>
+
+      <Grid Visibility="{Binding ShowNewsList, Converter={StaticResource BoolToVis}}">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <ListBox Style="{StaticResource WinUiCardListBox}" VirtualizingPanel.VirtualizationMode="Recycling"
+                 VirtualizingPanel.CacheLength="0.25" ItemsSource="{Binding LauncherNews}">
+          <ListBox.ItemTemplate>
+            <DataTemplate>
+              <Border Style="{StaticResource WinUiCard}" Margin="0,0,0,10" Padding="4"
+                      IsVisibleChanged="CoverChanged" DataContextChanged="CoverChanged" Unloaded="CoverUnloaded">
+                <Button Style="{StaticResource WinUiSubtleButton}" HorizontalContentAlignment="Stretch" Padding="12,10"
+                        Command="{Binding DataContext.OpenLauncherNewsArticleCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                        CommandParameter="{Binding}">
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Width="148" Height="84" CornerRadius="6" ClipToBounds="True"
+                            Background="{DynamicResource NexoSubtleFillBrush}" Margin="0,0,14,0"
+                            Visibility="{Binding HasCoverImage, Converter={StaticResource BoolToVis}}">
+                      <Image Source="{Binding CoverImage}" Stretch="UniformToFill"
+                             RenderOptions.BitmapScalingMode="HighQuality" />
+                    </Border>
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Title}" FontSize="14.5" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <TextBlock Text="{Binding Description}" FontSize="12" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,4,0,0" />
+                      <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                        <TextBlock Text="{Binding PublishedLabel}" FontSize="11" Foreground="{DynamicResource NexoTextMutedBrush}" />
+                        <TextBlock Text="{Binding Author}" Margin="12,0,0,0" FontSize="11"
+                                   Foreground="{DynamicResource NexoTextMutedBrush}"
+                                   Visibility="{Binding Author, Converter={StaticResource StrToVis}}" />
+                      </StackPanel>
+                    </StackPanel>
+                  </Grid>
+                </Button>
+              </Border>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Grid.Row="1" Style="{StaticResource WinUiSecondaryButton}" HorizontalAlignment="Center" Margin="0,10,0,4"
+                Visibility="{Binding HasMoreNews, Converter={StaticResource BoolToVis}}"
+                Command="{Binding LoadMoreLauncherNewsCommand}" Content="{DynamicResource Ui.LoadMore}" />
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

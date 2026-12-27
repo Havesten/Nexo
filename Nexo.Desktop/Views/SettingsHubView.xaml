@@ -1,0 +1,1506 @@
+<UserControl xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
+             x:Class="Nexo.Desktop.Views.SettingsHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <DataTemplate x:Key="LocalFontOption">
+      <TextBlock x:Name="Label" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+      <DataTemplate.Triggers>
+        <DataTrigger Binding="{Binding}" Value="System">
+          <Setter TargetName="Label" Property="Text" Value="{DynamicResource Ui.SystemDefault}" />
+        </DataTrigger>
+      </DataTemplate.Triggers>
+    </DataTemplate>
+  </UserControl.Resources>
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Modular Settings Category Card (Exact PCLCE 3-Group, 10-Item Order) -->
+    <Border Grid.Column="0" Style="{StaticResource WinUiCard}" Padding="8,10" Width="216" Margin="0,0,12,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="{DynamicResource Ui.Game}" FontSize="11.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource NexoTextMutedBrush}" Margin="12,2,0,4" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupLaunch}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_launch" Content="{DynamicResource Ui.LaunchOptions}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupJava}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_java" Content="{DynamicResource Ui.Java}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupManage}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_manage" Content="{DynamicResource Ui.GameManagement}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupSource}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_source" Content="{DynamicResource Ui.DownloadSources2}" />
+
+          <TextBlock Text="{DynamicResource Ui.Launcher}" FontSize="11.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource NexoTextMutedBrush}" Margin="12,14,0,4" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupUi}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_ui" Content="{DynamicResource Ui.Appearance}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupLang}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_lang" Content="{DynamicResource Ui.Language}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupMisc}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_misc" Content="{DynamicResource Ui.Other}" />
+
+          <TextBlock Text="{DynamicResource Ui.About}" FontSize="11.5" FontWeight="SemiBold"
+                     Foreground="{DynamicResource NexoTextMutedBrush}" Margin="12,14,0,4" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupAbout}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_about" Content="{DynamicResource Ui.About}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupMigration}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_migration" Content="{DynamicResource Ui.GameFolderMigration}" />
+          <Button Style="{StaticResource WinUiLeftNavItem}" Tag="{Binding IsSetupLog}"
+                  Command="{Binding SelectSetupTabCommand}" CommandParameter="g_log" Content="{DynamicResource Ui.Logs}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Border>
+
+    <!-- Full-Stretch Modular Settings Detail Panel (Animated on Tab Switch) -->
+    <ScrollViewer x:Name="SettingsBody" Grid.Column="2" VerticalScrollBarVisibility="Auto">
+      <Grid x:Name="SettingsTabHost" Margin="0,0,4,12" VerticalAlignment="Top">
+
+        <!-- 1. 启动选项 -->
+        <Border x:Name="LaunchTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupLaunch, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.DefaultLaunchOptions}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <WrapPanel Grid.Column="1">
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,0" x:Name="GlobalFixes"
+                              Click="OnGameFixes" Content="{DynamicResource Ui.GameFixes}" />
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,0"
+                              Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                    </WrapPanel>
+                    <Button Grid.Column="2" Style="{StaticResource WinUiPrimaryButton}"
+                            Command="{Binding SaveGlobalSettingsCommand}" Content="{DynamicResource Ui.SaveSettings}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.VersionIsolation}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalIsolationIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.IsolateAllVersionsRecommended}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.ModdedOnly}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.NonReleaseVersionsOnly}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.ModdedAndNonReleaseVersions}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.ShareTheMinecraftFolder}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.AfterLaunch}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalPostLaunchIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.MinimizeToTrayAndRestoreWhenGame}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.MinimizeToTaskbarAndRestoreWhenGame}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.KeepOpen}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.HideAndQuitOnNormalExitRestore}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.QuitTheLauncherImmediately}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.ProcessPriority}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalProcessPriorityIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.NormalRecommended}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.BelowNormal}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.AboveNormal}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.High}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.RealTime}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.MemoryAllocation}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalMemModeIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.AutomaticBasedOnFreeMemoryRecommended}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.SetMaximumHeapManually}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource MemoryUsageTemplate}" Margin="0,4,0,6" />
+                  <Grid Visibility="{Binding IsGlobalCustomMem, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="54" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.MaxHeapSize}" VerticalAlignment="Center" FontSize="12.5" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="{Binding MemoryMaximumTick}" Value="{Binding GlobalMemoryTick, Mode=TwoWay}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding GlobalMaxMemGb, StringFormat='{}{0} GB'}"
+                               FontFamily="{StaticResource NexoMonoFontFamily}" TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.WindowMode2}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalDefaultWindowModeIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.Default854480}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.Fullscreen}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.Maximized}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.CustomResolution}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.MatchLauncher}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Visibility="{Binding IsGlobalCustomWindowSize, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Resolution}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalDefaultWindowWidth, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" Tag="{DynamicResource Ui.WidthEG1280}" />
+                    <TextBlock Grid.Column="2" Text="×" VerticalAlignment="Center" Margin="10,0" Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    <TextBox Grid.Column="3" Text="{Binding GlobalDefaultWindowHeight, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" Tag="{DynamicResource Ui.HeightEG720}" />
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.NetworkProtocol}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalPreferredIpStackIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferIPv4Recommended}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.JavaDefault}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferIPv6}" />
+                    </ComboBox>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.WindowTitle2}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalDefaultWindowTitle, UpdateSourceTrigger=PropertyChanged}" />
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.GameInfo}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalDefaultCustomInfo, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.BlankShowsNexo}" />
+                  </Grid>
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.JVMArguments2}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalDefaultJvmPrefix, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" />
+                  </Grid>
+
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.GameArguments2}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalDefaultGameSuffix, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" Tag="{DynamicResource Ui.AppendToTheGameArguments}" />
+                  </Grid>
+                  <Grid Margin="0,10,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="160" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Renderer2}" VerticalAlignment="Center" FontSize="12.5" Margin="0,0,0,10" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalRendererIndex}" Margin="0,0,0,10">
+                      <ComboBoxItem Content="{DynamicResource Ui.NativeOpenGL}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.SoftwareLlvmpipe}" />
+                      <ComboBoxItem Content="Direct3D 12 (Mesa)" />
+                      <ComboBoxItem Content="Vulkan (Mesa Zink)" />
+                    </ComboBox>
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui.InitialHeapMB}" VerticalAlignment="Center" FontSize="12.5" Margin="0,0,0,10" />
+                    <Grid Grid.Row="1" Grid.Column="1" Margin="0,0,0,10">
+                      <Grid.ColumnDefinitions><ColumnDefinition Width="90" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                      <TextBox Text="{Binding GlobalInitialMemoryMb, UpdateSourceTrigger=PropertyChanged}" IsEnabled="{Binding CanEditInitialHeap}" ToolTip="{DynamicResource Ui.Text0UsesJavaDefaults}" />
+                      <CheckBox Grid.Column="1" IsChecked="{Binding GlobalLockMemory}" Content="{DynamicResource Ui.MatchMaxHeap}" VerticalAlignment="Center" Margin="14,0,0,0" />
+                    </Grid>
+                    <TextBlock Grid.Row="2" Text="{DynamicResource Ui.BeforeLaunch2}" FontSize="12.5" VerticalAlignment="Center" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding GlobalPreLaunchCommand, UpdateSourceTrigger=PropertyChanged}"
+                             Tag="{DynamicResource Ui.LeaveBlankToSkip}" FontFamily="{StaticResource NexoMonoFontFamily}" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,5,0,0" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                               Text="{DynamicResource Ui.RunsBeforeTheVersionCommandSupportsAnd}"
+                               TextWrapping="Wrap" FontSize="11.5" />
+                  </Grid>
+                  <WrapPanel Margin="0,12,0,0">
+                    <CheckBox IsChecked="{Binding GlobalWaitPreLaunch}" Content="{DynamicResource Ui.WaitForGlobalCommandToFinish}" Margin="0,0,18,6" />
+                    <CheckBox IsChecked="{Binding GlobalUseJavaExe}" Content="{DynamicResource Ui.LaunchWithJavaExe}" Margin="0,0,18,6" />
+                    <CheckBox IsChecked="{Binding GlobalDisableCrashAnalysis}" Content="{DynamicResource Ui.DisableAutomaticCrashAnalysis}" Margin="0,0,18,6" />
+                    <CheckBox IsChecked="{Binding GlobalSetGpuPreference}" Content="{DynamicResource Ui.PreferHighPerformanceGPU}" Margin="0,0,18,6" ToolTip="{DynamicResource Ui.OnlyForJavaExecutablesWithoutACustom}" />
+                    <CheckBox IsChecked="{Binding GlobalDisableJavaWrapper}" Content="{DynamicResource Ui.DisableJavaWrapper}" Margin="0,0,18,6" ToolTip="{DynamicResource Ui.FixesSomeLaunchIssuesInUTF8}" />
+                    <CheckBox IsChecked="{Binding GlobalDisableLegacyFix}" Content="{DynamicResource Ui.DisableLegacyFix}" Margin="0,0,18,6" ToolTip="{DynamicResource Ui.AppliesCompatibilityFixesToVersionsReleasedB}" />
+                    <CheckBox IsChecked="{Binding GlobalDisableLwjglUnsafeAgent}" Content="{DynamicResource Ui.DisableLWJGLUnsafeAgent}" Margin="0,0,18,6" ToolTip="{DynamicResource Ui.OnlyAppliesThePerformancePatchToVersions}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 2. Java 选择 -->
+        <Border x:Name="JavaTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupJava, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <StackPanel>
+                <Border Style="{StaticResource WinUiCard}" Padding="18" Margin="0,0,0,12">
+                  <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBlock Text="{DynamicResource Ui.InstalledJavaRuntimes}" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      <Button Grid.Column="1" Style="{StaticResource WinUiPrimaryButton}"
+                              Command="{Binding ScanJavaCommand}" Content="{DynamicResource Ui.ScanForJava}" />
+                    </Grid>
+                    <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,10" />
+                    <Grid Margin="0,0,0,10">
+                      <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                      </Grid.ColumnDefinitions>
+                      <TextBox Text="{Binding ManualJavaPathInput, UpdateSourceTrigger=PropertyChanged}"
+                               FontFamily="{StaticResource NexoMonoFontFamily}"
+                               Tag="{DynamicResource Ui.FullPathToJavawExe}" KeyDown="OnImportJavaKeyDown" Margin="0,0,6,0" />
+                      <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                              Click="OnBrowseJavaClick" Content="{DynamicResource Ui.Browse}" />
+                      <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}"
+                              Command="{Binding ImportManualJavaCommand}" Content="{DynamicResource Ui.Import}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding JavaRuntimes}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Border BorderBrush="{DynamicResource NexoSeparatorBrush}" BorderThickness="0,0,0,1" Padding="4,7">
+                            <Grid>
+                              <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                              </Grid.ColumnDefinitions>
+                              <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                  <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                      <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                          <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                            <Setter Property="TextDecorations" Value="Strikethrough" />
+                                            <Setter Property="Foreground" Value="{DynamicResource NexoTextMutedBrush}" />
+                                          </DataTrigger>
+                                        </Style.Triggers>
+                                      </Style>
+                                    </TextBlock.Style>
+                                  </TextBlock>
+                                  <Border Visibility="{Binding IsPreferred, Converter={StaticResource BoolToVis}}"
+                                          Background="{DynamicResource NexoGreenSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Ui.Default}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource NexoGreenBrush}" />
+                                  </Border>
+                                </StackPanel>
+                                <TextBlock Text="{Binding ExecutablePath}" FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
+                                           Foreground="{DynamicResource NexoTextMutedBrush}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,5,0"
+                                        IsEnabled="{Binding IsEnabled}"
+                                        Command="{Binding DataContext.SetPreferredJavaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}">
+                                  <TextBlock>
+                                    <TextBlock.Style>
+                                      <Style TargetType="TextBlock">
+                                        <Setter Property="Text" Value="{DynamicResource Ui.SetDefault}" />
+                                        <Style.Triggers>
+                                          <DataTrigger Binding="{Binding IsPreferred}" Value="True">
+                                            <Setter Property="Text" Value="{DynamicResource Ui.Automatic3}" />
+                                          </DataTrigger>
+                                        </Style.Triggers>
+                                      </Style>
+                                    </TextBlock.Style>
+                                  </TextBlock>
+                                </Button>
+                                <Button Style="{StaticResource WinUiSubtleButton}" Padding="8,4"
+                                        Command="{Binding DataContext.RemoveJavaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        CommandParameter="{Binding}" Content="{DynamicResource Ui.Remove}" />
+                                <Button Style="{StaticResource WinUiSubtleButton}" Padding="8,4" Content="⋯" Click="OnFolderMenu"
+                                        Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                        ToolTip="{DynamicResource Ui.JavaActions}" AutomationProperties.Name="{DynamicResource Ui.JavaActions}">
+                                  <Button.ContextMenu>
+                                    <ContextMenu DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                      <MenuItem Header="{DynamicResource Ui.JavaDetails}" CommandParameter="{Binding}"
+                                                Command="{Binding PlacementTarget.Tag.ShowJavaDetailsCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                      <MenuItem Header="{DynamicResource Ui.OpenFolder3}" CommandParameter="{Binding}"
+                                                Command="{Binding PlacementTarget.Tag.OpenJavaDirectoryCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                      <Separator />
+                                      <MenuItem CommandParameter="{Binding}"
+                                                Command="{Binding PlacementTarget.Tag.ToggleJavaEnabledCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}">
+                                        <MenuItem.Header>
+                                          <TextBlock>
+                                            <TextBlock.Style>
+                                              <Style TargetType="TextBlock">
+                                                <Setter Property="Text" Value="{DynamicResource Ui.Disable}" />
+                                                <Style.Triggers>
+                                                  <DataTrigger Binding="{Binding IsEnabled}" Value="False">
+                                                    <Setter Property="Text" Value="{DynamicResource Ui.Enable}" />
+                                                  </DataTrigger>
+                                                </Style.Triggers>
+                                              </Style>
+                                            </TextBlock.Style>
+                                          </TextBlock>
+                                        </MenuItem.Header>
+                                      </MenuItem>
+                                    </ContextMenu>
+                                  </Button.ContextMenu>
+                                </Button>
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <DockPanel Margin="0,10,0,0" Visibility="{Binding JavaDetailsText, Converter={StaticResource BoolToVis}}">
+                      <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Margin="8,0,0,0" Content="{DynamicResource Ui.Close}"
+                              VerticalAlignment="Center" Command="{Binding ShowJavaDetailsCommand}" />
+                      <TextBox IsReadOnly="True" Text="{Binding JavaDetailsText, Mode=OneWay}" TextWrapping="Wrap" FontSize="12"
+                               FontFamily="{StaticResource NexoMonoFontFamily}" AutomationProperties.Name="{DynamicResource Ui.JavaDetails}" />
+                    </DockPanel>
+                  </StackPanel>
+                </Border>
+
+                <Border Style="{StaticResource WinUiCard}" Padding="18">
+                  <StackPanel>
+                    <TextBlock Text="{DynamicResource Ui.OfficialJavaRuntimes}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10" />
+                    <ItemsControl ItemsSource="{Binding JavaInstallOptions}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                          <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                              <TextBlock Text="{Binding DisplayName}" FontSize="13" FontWeight="Medium" />
+                              <TextBlock Text="{Binding CompatibilityHint}" FontSize="11.5" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                            </StackPanel>
+                            <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Padding="10,4"
+                                    Command="{Binding DataContext.InstallManagedJavaCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}" Content="{DynamicResource Ui.Install3}" />
+                          </Grid>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 3. 游戏管理（多 .minecraft 目录 + 下载并发限速） -->
+        <Border x:Name="ManageTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupManage, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.GameFoldersAndDownloads}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                              Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                      <Button Style="{StaticResource WinUiPrimaryButton}"
+                              Command="{Binding SaveGlobalSettingsCommand}" Content="{DynamicResource Ui.SaveSettings}" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBox Text="{Binding NewMinecraftDirectory, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" Tag="{DynamicResource Ui.EnterOrChooseAMinecraftFolder}" Margin="0,0,6,0" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                            Click="OnBrowseMinecraftDirClick" Content="{DynamicResource Ui.Browse}" />
+                    <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding AddMinecraftDirectoryCommand}" Content="{DynamicResource Ui.AddFolder}" />
+                  </Grid>
+
+                  <Button Style="{StaticResource WinUiSecondaryButton}" HorizontalAlignment="Left" Margin="0,0,0,8"
+                          x:Name="FindGameFolders" AutomationProperties.Name="{DynamicResource Ui.DriveScan}" Click="OnScanDrives">
+                    <TextBlock><Run Text="{DynamicResource Ui.DriveScan}"/><Run Text="  /  "/><Run Text="{DynamicResource Ui.MigrateGame}"/></TextBlock>
+                  </Button>
+                  <ItemsControl x:Name="GameFolderRows" ItemsSource="{Binding GameFolders}" Margin="0,0,0,4">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Grid Margin="0,4" Background="Transparent" AllowDrop="True" DragOver="OnFolderDragOver" Drop="OnFolderDrop">
+                          <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="Auto" />
+                          </Grid.ColumnDefinitions>
+                          <StackPanel VerticalAlignment="Center" ToolTip="{Binding Path}" Background="Transparent"
+                                      PreviewMouseLeftButtonDown="OnFolderDragStart" MouseMove="OnFolderMove">
+                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" FontSize="12.5" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Path}" FontFamily="{StaticResource NexoMonoFontFamily}" FontSize="11"
+                                       Foreground="{DynamicResource NexoTextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+                          <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Padding="8,3" FontSize="11.5" Margin="8,0,6,0"
+                                  Command="{Binding DataContext.UseMinecraftDirectoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding Path}" Content="{DynamicResource Ui.UseFolder}" />
+                          <Button Grid.Column="2" Style="{StaticResource WinUiSubtleButton}" Padding="8,3" FontSize="11.5"
+                                  Command="{Binding DataContext.RemoveMinecraftDirectoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  CommandParameter="{Binding Path}" Content="{DynamicResource Ui.Remove}" />
+                          <Button Grid.Column="3" Style="{StaticResource WinUiSubtleButton}" Padding="8,3" Content="⋯" Click="OnFolderMenu"
+                                  Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                  ToolTip="{DynamicResource Ui.FolderActions}" AutomationProperties.Name="{DynamicResource Ui.FolderActions}">
+                            <Button.ContextMenu>
+                              <ContextMenu Opened="OnFolderMenuOpened" DataContext="{Binding PlacementTarget.DataContext, RelativeSource={RelativeSource Self}}">
+                                <MenuItem Header="{DynamicResource Ui.OpenFolder3}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.OpenMinecraftDirectoryCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <MenuItem Header="{DynamicResource Ui.FolderRename}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.EditMinecraftDirectoryCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <MenuItem Header="{DynamicResource Ui.FolderResetName}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.ResetDirectoryNameCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <MenuItem Header="{DynamicResource Ui.FolderUp}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.MoveDirectoryUpCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <MenuItem Header="{DynamicResource Ui.FolderDown}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.MoveDirectoryDownCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                                <Separator />
+                                <MenuItem Header="{DynamicResource Ui.RecycleGameFolder}" CommandParameter="{Binding Path}"
+                                          Command="{Binding PlacementTarget.Tag.RequestDirectoryRemovalCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}" />
+                              </ContextMenu>
+                            </Button.ContextMenu>
+                          </Button>
+                        </Grid>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Button HorizontalAlignment="Left" Style="{StaticResource WinUiSubtleButton}" Padding="7,3" Margin="0,0,0,8"
+                          FontSize="11.5" Content="{DynamicResource Ui.FolderPortable}" Command="{Binding RestoreDefaultDirectoryCommand}" />
+                  <dialogs:ModalPrompt IsOpen="{Binding ShowDirectoryRemoval, Mode=OneWay}" Header="{DynamicResource Ui.RecycleGameFolder}"
+                                       DismissCommand="{Binding CancelDirectoryRemovalCommand}">
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock Text="{Binding DirectoryRemovalPath}" FontFamily="{StaticResource NexoMonoFontFamily}"
+                                   FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource Ui.FolderRecycleWarning}" Margin="0,5,0,8" FontSize="12.5" TextWrapping="Wrap" />
+                        <TextBlock Text="{DynamicResource Ui.FolderRecycleFinal}" Margin="0,0,0,10" TextWrapping="Wrap" FontWeight="SemiBold"
+                                   Visibility="{Binding FinalDirectoryCheck, Converter={StaticResource BoolToVis}}" />
+                        <WrapPanel>
+                          <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,0"
+                                  Content="{DynamicResource Ui.Cancel}" Command="{Binding CancelDirectoryRemovalCommand}" />
+                          <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.FolderCheck}"
+                                  Visibility="{Binding FinalDirectoryCheck, Converter={StaticResource InvBoolToVis}}" Command="{Binding ReviewDirectoryRemovalCommand}" />
+                          <Button Style="{StaticResource WinUiDangerButton}" Content="{DynamicResource Ui.Delete}"
+                                  Visibility="{Binding FinalDirectoryCheck, Converter={StaticResource BoolToVis}}" Command="{Binding ConfirmDirectoryRemovalCommand}" />
+                        </WrapPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </dialogs:ModalPrompt>
+                  <StackPanel Visibility="{Binding ShowDirectoryEdit, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <TextBlock Text="{Binding DirectoryEditPath}" TextTrimming="CharacterEllipsis" FontSize="11.5" Margin="0,0,0,5"
+                               Foreground="{DynamicResource NexoTextSecondaryBrush}" ToolTip="{Binding DirectoryEditPath}" />
+                    <DockPanel>
+                      <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Margin="6,0,0,0"
+                              Command="{Binding CancelDirectoryEditCommand}" Content="{DynamicResource Ui.Cancel}" />
+                      <Button DockPanel.Dock="Right" Style="{StaticResource WinUiPrimaryButton}" Margin="6,0,0,0"
+                              Command="{Binding SaveDirectoryNameCommand}" Content="{DynamicResource Ui.FolderNameSave}" />
+                      <TextBox Text="{Binding DirectoryNameInput, UpdateSourceTrigger=PropertyChanged}" MaxLength="30"
+                               Tag="{DynamicResource Ui.FolderRename}">
+                        <TextBox.InputBindings>
+                          <KeyBinding Key="Enter" Command="{Binding SaveDirectoryNameCommand}" />
+                        </TextBox.InputBindings>
+                      </TextBox>
+                    </DockPanel>
+                  </StackPanel>
+
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,4,0,12" />
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="82" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.DownloadThreads}" ToolTip="{DynamicResource Ui.MaximumConcurrentDownloads}" VerticalAlignment="Center" FontSize="12.5" />
+                    <Slider Grid.Column="1" Minimum="1" Maximum="256" Value="{Binding GlobalThreads}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding GlobalThreads}" FontFamily="{StaticResource NexoMonoFontFamily}"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="82" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.ConnectionsPerFile}" VerticalAlignment="Center" FontSize="12.5" />
+                    <Slider Grid.Column="1" Minimum="1" Maximum="8" Value="{Binding GlobalFileConnectionLimit}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding GlobalFileConnectionLimit}" FontFamily="{StaticResource NexoMonoFontFamily}"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="92" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.SpeedLimit}" VerticalAlignment="Center" FontSize="12.5" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="42" Value="{Binding DownloadSpeedStep}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding DownloadBandwidthLimitLabel}" FontFamily="{StaticResource NexoMonoFontFamily}"
+                               TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.HTTPVersion}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalHttpMode, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.Automatic4}" />
+                      <ComboBoxItem Content="HTTP/1.1" />
+                      <ComboBoxItem Content="{DynamicResource Ui.HTTP2WithFallback}" />
+                    </ComboBox>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding GlobalAutoSelectInstance}" Content="{DynamicResource Ui.SelectNewInstancesAfterInstallation}" />
+                  <CheckBox IsChecked="{Binding GlobalAutoChangeLanguage}" Content="{DynamicResource Ui.UseLauncherLanguageOnFirstLaunch}" Margin="0,8,0,0" />
+                  <CheckBox IsChecked="{Binding GlobalFixAuthlib}" Content="{DynamicResource Ui.UpdateAuthlibForAffectedVersions}" Margin="0,8,0,0"
+                            ToolTip="{DynamicResource Ui.FixesDisabledMultiplayerInOfflineMinecraft1}" />
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,16,0,12" />
+                  <TextBlock Text="{DynamicResource Ui.CommunityResources}" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,12" />
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.FileNaming}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalFileNameFormat, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.TranslationFileJar}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.TranslationFileJar2}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.TranslationFileJar3}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.FileTranslationJar}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.KeepOriginalName}" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.ModListTitles}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalModNameStyle, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferTranslations}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.FileNames}" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.QuickDownload}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalQuickDownloadBehavior, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.AskEachTime}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.CurrentInstance}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.CompatibleInstance}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.ChooseFolder}" />
+                    </ComboBox>
+                  </Grid>
+                  <CheckBox IsChecked="{Binding GlobalPreferZhMod}" Content="{DynamicResource Ui.PreferChineseNamesForModsAndResources}" />
+                  <CheckBox IsChecked="{Binding GlobalHideQuilt}" Content="{DynamicResource Ui.HideQuiltForMultiLoaderMods}" Margin="0,8,0,0" />
+                  <CheckBox IsChecked="{Binding GlobalAutoInstallDependencies}" Content="{DynamicResource Ui.CheckForMissingDependenciesWhenInstallingMod}" Margin="0,8,0,0"
+                            ToolTip="{DynamicResource Ui.QuickDownloadSkipsDependencies}" />
+                  <CheckBox IsChecked="{Binding GlobalReadClipboard}" Content="{DynamicResource Ui.DetectResourceLinksOnTheClipboardWhen}" Margin="0,8,0,0" />
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,16,0,12" />
+                  <WrapPanel>
+                    <TextBlock Text="{DynamicResource Ui.GameUpdateNotifications}" Width="150" VerticalAlignment="Center" FontSize="12.5" />
+                    <CheckBox IsChecked="{Binding GlobalReleaseNotice}" Content="{DynamicResource Ui.Releases}" Margin="0,0,14,0" />
+                    <CheckBox IsChecked="{Binding GlobalSnapshotNotice}" Content="{DynamicResource Ui.Snapshots}" />
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 4. 下载源 -->
+        <Border x:Name="SourceTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupSource, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.DownloadSources2}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                            Command="{Binding SaveDownloadSourcesCommand}" Content="{DynamicResource Ui.SaveSettings}" />
+                    <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                            Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                    <Button Grid.Column="3" Style="{StaticResource WinUiPrimaryButton}"
+                            Command="{Binding SpeedTestSourcesCommand}" Content="{DynamicResource Ui.Ping}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,10" />
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.GameFiles}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalFileSource, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferMirrors}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.AutoBasedOnOfficialResponseTime}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferOfficial}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.OfficialOnly}" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.VersionList}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalVersionListSource, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferMirrors}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.AutoBasedOnOfficialResponseTime}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferOfficial}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.OfficialOnly}" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.CommunityResources}" FontSize="12.5" VerticalAlignment="Center" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalCommunitySource, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferMirrors}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferOfficialWithFastFallback}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.PreferOfficial}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.OfficialOnly}" />
+                    </ComboBox>
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,4,0,4" />
+                  <ItemsControl ItemsSource="{Binding DownloadSources}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <Border BorderBrush="{DynamicResource NexoSeparatorBrush}" BorderThickness="0,0,0,1" Padding="4,8">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                              <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" />
+                                <Border Visibility="{Binding IsPinned, Converter={StaticResource BoolToVis}}"
+                                        Background="{DynamicResource NexoGreenSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0">
+                                  <TextBlock Text="{DynamicResource Ui.Preferred}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource NexoGreenBrush}" />
+                                </Border>
+                              </StackPanel>
+                              <TextBlock Text="{Binding BaseUrl}" TextTrimming="CharacterEllipsis" FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
+                                         Foreground="{DynamicResource NexoTextMutedBrush}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="1" Text="{Binding Measurement}"
+                                       FontFamily="{StaticResource NexoMonoFontFamily}" FontSize="12"
+                                       VerticalAlignment="Center" Margin="0,0,12,0" />
+                            <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}" Padding="9,4"
+                                    Command="{Binding DataContext.PinDownloadSourceCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                              <TextBlock>
+                                <TextBlock.Style>
+                                  <Style TargetType="TextBlock">
+                                    <Setter Property="Text" Value="{DynamicResource Ui.Prefer}" />
+                                    <Style.Triggers>
+                                      <DataTrigger Binding="{Binding IsPinned}" Value="True">
+                                        <Setter Property="Text" Value="{DynamicResource Ui.Unpin}" />
+                                      </DataTrigger>
+                                    </Style.Triggers>
+                                  </Style>
+                                </TextBlock.Style>
+                              </TextBlock>
+                            </Button>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,16,0,12" />
+                  <TextBlock Text="{DynamicResource Ui.NodesHeading}" FontSize="14" FontWeight="SemiBold" />
+                  <TextBlock Text="{DynamicResource Ui.NodeExplain}" TextWrapping="Wrap" FontSize="12"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,6,0,10" />
+                  <CheckBox Content="{DynamicResource Ui.NodeEnable}" IsChecked="{Binding DownloadNodesEnabled, Mode=OneWay}"
+                            IsEnabled="{Binding CanTestDownloadNodes}" Command="{Binding ToggleDownloadNodesCommand}" />
+                  <TextBlock Text="{DynamicResource Ui.NodeProxy}" TextWrapping="Wrap" FontSize="12" Margin="0,6,0,0"
+                             Visibility="{Binding DownloadNodeProxyWarning, Converter={StaticResource BoolToVis}}"
+                             Foreground="{DynamicResource NexoAmberBrush}" />
+                  <WrapPanel Margin="0,12,0,0">
+                    <Button Style="{StaticResource WinUiPrimaryButton}" Content="{DynamicResource Ui.NodeLatency}"
+                            IsEnabled="{Binding CanTestDownloadNodes}" Command="{Binding MeasureNodeLatencyCommand}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.NodeSpeed}"
+                            IsEnabled="{Binding CanTestDownloadNodes}" Command="{Binding MeasureNodeSpeedCommand}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.NodeClear}"
+                            IsEnabled="{Binding CanTestDownloadNodes}" Command="{Binding ClearDownloadNodesCommand}" Margin="0,0,8,6" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Cancel}"
+                            Visibility="{Binding IsTestingDownloadNodes, Converter={StaticResource BoolToVis}}"
+                            Command="{Binding CancelNodeTestCommand}" Margin="0,0,0,6" />
+                  </WrapPanel>
+                  <ProgressBar Height="5" Value="{Binding DownloadNodeProgress, Mode=OneWay}" Margin="0,5,0,4" Maximum="100"
+                               Visibility="{Binding IsTestingDownloadNodes, Converter={StaticResource BoolToVis}}" />
+                  <TextBlock Text="{Binding DownloadNodeStatus}" TextWrapping="Wrap" FontSize="12" Margin="0,4"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                             Visibility="{Binding DownloadNodeStatus, Converter={StaticResource StrToVis}}" />
+                  <ItemsControl ItemsSource="{Binding DownloadNodeRows}" IsEnabled="{Binding CanTestDownloadNodes}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <StackPanel>
+                          <TextBlock Text="{Binding Group}" FontWeight="SemiBold" FontSize="13" Margin="0,14,0,6"
+                                     Visibility="{Binding Group, Converter={StaticResource StrToVis}}" />
+                          <Grid Margin="0,4">
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="1.25*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                              <TextBlock Text="{Binding Host}" ToolTip="{Binding Host}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Summary}" FontSize="11" Foreground="{DynamicResource NexoTextMutedBrush}"
+                                         Visibility="{Binding Summary, Converter={StaticResource StrToVis}}" />
+                            </StackPanel>
+                            <ComboBox Grid.Column="1" ItemsSource="{Binding Options}" SelectedItem="{Binding Selection, Mode=TwoWay}"
+                                      ToolTip="{Binding Selection.Title}" DisplayMemberPath="Title" AutomationProperties.Name="{Binding Host}" />
+                          </Grid>
+                        </StackPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 外观 -->
+        <Border x:Name="UiTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupUi, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Appearance}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,14" />
+
+                  <DockPanel Margin="0,0,0,14">
+                    <Border DockPanel.Dock="Right" Style="{StaticResource WinUiSegmentContainer}">
+                      <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsGradient}"
+                                Command="{Binding SetSurfaceCommand}" CommandParameter="gradient" Content="渐变" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsMonochrome}"
+                                Command="{Binding SetSurfaceCommand}" CommandParameter="mono" Content="黑白" />
+                      </StackPanel>
+                    </Border>
+                    <TextBlock Text="界面配色" FontSize="13" VerticalAlignment="Center" />
+                  </DockPanel>
+
+                  <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Theme}" FontSize="13" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Style="{StaticResource WinUiSegmentContainer}">
+                      <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsThemeLight}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="light" Content="{DynamicResource Ui.Light}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsThemeDark}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="dark" Content="{DynamicResource Ui.Dark}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsThemeSystem}"
+                                Command="{Binding SetThemeCommand}" CommandParameter="system" Content="{DynamicResource Ui.System}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <Grid Visibility="{Binding IsGradient, Converter={StaticResource BoolToVis}}" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Accent}" FontSize="13" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Style="{StaticResource WinUiSegmentContainer}">
+                      <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAccentOcean}"
+                                Command="{Binding SetAccentCommand}" CommandParameter="ocean" Content="{DynamicResource Ui.Blue}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAccentPine}"
+                                Command="{Binding SetAccentCommand}" CommandParameter="pine" Content="{DynamicResource Ui.Pine}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAccentGraphite}"
+                                Command="{Binding SetAccentCommand}" CommandParameter="graphite" Content="{DynamicResource Ui.Graphite}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Font}" FontSize="13" VerticalAlignment="Center" />
+                    <ComboBox x:Name="LauncherFontBox" Grid.Column="1" SelectedItem="{Binding InterfaceFont}"
+                              ItemsSource="{Binding AvailableFonts}" ItemTemplate="{StaticResource LocalFontOption}"
+                              VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                              DropDownOpened="OnFontListOpened" />
+                  </Grid>
+                  <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock VerticalAlignment="Center" Text="{DynamicResource Ui.MotdFont}" FontSize="13" />
+                    <ComboBox x:Name="MotdFontBox" Grid.Column="1" SelectedItem="{Binding ServerFont}"
+                              ItemsSource="{Binding AvailableFonts}" ItemTemplate="{StaticResource LocalFontOption}"
+                              VirtualizingStackPanel.IsVirtualizing="True" VirtualizingStackPanel.VirtualizationMode="Recycling"
+                              DropDownOpened="OnFontListOpened" />
+                  </Grid>
+                  <DockPanel Margin="0,0,0,14">
+                    <CheckBox x:Name="LowLoadSwitch" DockPanel.Dock="Right" Style="{StaticResource WinUiToggleSwitch}"
+                              IsChecked="{Binding LowLoadMode}" AutomationProperties.Name="{DynamicResource Ui.LowLoadMode}" />
+                    <StackPanel Margin="0,0,14,0">
+                      <TextBlock Text="{DynamicResource Ui.LowLoadMode}" FontSize="13"/>
+                      <TextBlock Text="{DynamicResource Ui.LowLoadHint}" FontSize="11.5" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource NexoTextSecondaryBrush}"/>
+                    </StackPanel>
+                  </DockPanel>
+                  <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="154" />
+                      <ColumnDefinition Width="66" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.WindowOpacity}" FontSize="13" VerticalAlignment="Center" />
+                    <Slider x:Name="WindowOpacitySlider" Grid.Column="1" Minimum="0" Maximum="600" TickFrequency="10"
+                            SmallChange="10" LargeChange="100" Value="{Binding WindowOpacityTick}" VerticalAlignment="Center"
+                            AutomationProperties.Name="{DynamicResource Ui.WindowOpacity}" />
+                    <TextBlock Grid.Column="2" Text="{Binding WindowAlphaLabel}" HorizontalAlignment="Right"
+                               FontFamily="{StaticResource NexoMonoFontFamily}" FontSize="12" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{DynamicResource Ui.WallpaperLabel}" FontSize="13" />
+                      <TextBlock Text="{Binding CustomBackgroundLabel}" FontSize="11.5" TextTrimming="CharacterEllipsis" Margin="0,0,8,0"
+                                 Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                            Click="OnChooseBackgroundClick" Content="{DynamicResource Ui.WallpaperChoose}" />
+                    <Button Grid.Column="2" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding ClearCustomBackgroundCommand}"
+                            IsEnabled="{Binding CanRemoveBackground}" Content="{DynamicResource Ui.Remove}" />
+                  </Grid>
+                  <WrapPanel Margin="0,0,0,14" HorizontalAlignment="Right">
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.WallpaperFolder}"
+                            Command="{Binding OpenBackgroundFolderCommand}" Margin="0,0,6,0" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.WallpaperSwitch}"
+                            Command="{Binding RefreshBackgroundCommand}" />
+                  </WrapPanel>
+                  <Grid Visibility="{Binding HasBackgroundImage, Converter={StaticResource BoolToVis}}" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="220" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.WallpaperMode}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox x:Name="WallpaperModeBox" Grid.Column="1" SelectedIndex="{Binding BackgroundMode, Mode=TwoWay}">
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperSmart}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperCenter}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperFit}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperFill}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperTile}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperLT}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperRT}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperLB}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.WallpaperRB}" />
+                    </ComboBox>
+                  </Grid>
+                  <CheckBox Visibility="{Binding HasBackgroundVideo, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12"
+                            IsChecked="{Binding PauseVideoInGame}" Content="{DynamicResource Ui.WallpaperPause}" />
+                  <Grid Visibility="{Binding HasCustomBackground, Converter={StaticResource BoolToVis}}" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.WallpaperBlur}" FontSize="12.5" VerticalAlignment="Center" />
+                    <Slider x:Name="BackgroundBlurSlider" Grid.Column="1" Minimum="0" Maximum="40" Value="{Binding BackgroundBlur}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding BackgroundBlur, StringFormat='{}{0} px'}"
+                               FontFamily="{StaticResource NexoMonoFontFamily}" TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid Visibility="{Binding HasCustomBackground, Converter={StaticResource BoolToVis}}" Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="150" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="52" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Opacity}" FontSize="12.5" VerticalAlignment="Center" />
+                    <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding CustomBackgroundOpacityPercent}"
+                            IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="2" Text="{Binding CustomBackgroundOpacityPercent, StringFormat='{}{0}%'}"
+                               FontFamily="{StaticResource NexoMonoFontFamily}" TextAlignment="Right" VerticalAlignment="Center" />
+                  </Grid>
+
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Animations}" FontSize="13" VerticalAlignment="Center" />
+                    <Border Grid.Column="1" Style="{StaticResource WinUiSegmentContainer}">
+                      <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAnimationFast}"
+                                Command="{Binding SetAnimationSpeedCommand}" CommandParameter="fast" Content="{DynamicResource Ui.Fast}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAnimationNormal}"
+                                Command="{Binding SetAnimationSpeedCommand}" CommandParameter="normal" Content="{DynamicResource Ui.Normal}" />
+                        <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsAnimationReduced}"
+                                Command="{Binding SetAnimationSpeedCommand}" CommandParameter="reduced" Content="{DynamicResource Ui.ReduceMotion}" />
+                      </StackPanel>
+                    </Border>
+                  </Grid>
+
+                  <WrapPanel Margin="0,14,0,0">
+                    <CheckBox Content="{DynamicResource Ui.LauncherLogoToggle}" IsChecked="{Binding DisplayStartupLogo}" Margin="0,3,18,3" />
+                    <CheckBox x:Name="LockWindowBox" Content="{DynamicResource Ui.LockWindowToggle}" IsChecked="{Binding LockWindowSize}" Margin="0,3,18,3" />
+                    <CheckBox Content="{DynamicResource Ui.LaunchHintsToggle}" IsChecked="{Binding DisplayLaunchHints}"
+                              ToolTip="{DynamicResource Ui.LaunchHintsFile}" Margin="0,3,0,3" />
+                  </WrapPanel>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,16,0,14" />
+                  <DockPanel>
+                    <TextBlock Text="{DynamicResource Ui.LauncherTitleMode}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" />
+                    <ComboBox x:Name="LauncherTitleBox" SelectedIndex="{Binding LauncherTitleMode, Mode=TwoWay}" MinWidth="155"
+                              IsEnabled="{Binding SavingTitleImage, Converter={StaticResource InvBoolConv}}"
+                              HorizontalAlignment="Right" AutomationProperties.Name="{DynamicResource Ui.LauncherTitleMode}">
+                      <ComboBoxItem Content="{DynamicResource Ui.LauncherTitleOff}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.Default}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.LauncherTitleText}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.LauncherTitleImage}" />
+                    </ComboBox>
+                  </DockPanel>
+                  <CheckBox Margin="0,10,0,0" Visibility="{Binding HideLauncherTitle, Converter={StaticResource BoolToVis}}"
+                            Content="{DynamicResource Ui.AlignTitleLeft}" IsChecked="{Binding LeftAlignToolbar}" />
+                  <TextBox x:Name="LauncherTitleEditor" Text="{Binding LauncherTitleText, UpdateSourceTrigger=PropertyChanged}" MaxLength="100"
+                           Tag="{DynamicResource Ui.LauncherTitleText}" AutomationProperties.Name="{DynamicResource Ui.LauncherTitleText}"
+                           Margin="0,10,0,0" Visibility="{Binding ShowTextTitle, Converter={StaticResource BoolToVis}}" />
+                  <WrapPanel Margin="0,10,0,0" Visibility="{Binding ShowImageTitle, Converter={StaticResource BoolToVis}}"
+                             IsEnabled="{Binding SavingTitleImage, Converter={StaticResource InvBoolConv}}">
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.ChooseImage}" Click="OnChooseTitleImageClick" />
+                    <Button Style="{StaticResource WinUiSubtleButton}" Margin="6,0,0,0" Content="{DynamicResource Ui.RemoveLogo}"
+                            IsEnabled="{Binding HasTitleImage}" Command="{Binding RemoveTitleImageCommand}" />
+                  </WrapPanel>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,16,0,14" />
+                  <DockPanel>
+                    <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Padding="10,4"
+                            Content="{DynamicResource Ui.HomeShowAll}" Command="{Binding ShowAllHomeModulesCommand}"
+                            IsEnabled="{Binding HasHiddenHomeModules}" />
+                    <TextBlock Text="{DynamicResource Ui.HomeModules}" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="14" />
+                  </DockPanel>
+                  <TextBlock Text="{DynamicResource Ui.HomeModulesHint}" TextWrapping="Wrap" FontSize="12"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,4,0,10" />
+                  <WrapPanel Margin="0,0,0,8" Visibility="{Binding HasInstances, Converter={StaticResource BoolToVis}}">
+                    <CheckBox Content="{DynamicResource Ui.HomeVersionLayout}" IsChecked="{Binding VersionHome, Mode=TwoWay}"
+                              IsEnabled="{Binding CanEditVersionSettings}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding SelectedInstance.Name}" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                               Margin="10,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="300" />
+                  </WrapPanel>
+                  <WrapPanel x:Name="HomeModuleChoices">
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceActions" Content="{DynamicResource Ui.KeyQuick}" IsChecked="{Binding HomeActions, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceTools" Content="{DynamicResource Ui.HomeTools}" IsChecked="{Binding HomeTools, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceMemory" Content="{DynamicResource Ui.VersionSettings}" IsChecked="{Binding HomeMemory, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceMods" Content="{DynamicResource Ui.ManageMods}" IsChecked="{Binding HomeMods, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceSaves" Content="{DynamicResource Ui.Saves}" IsChecked="{Binding HomeSaves, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceDetails" Content="{DynamicResource Ui.NameAndNotes}" IsChecked="{Binding HomeDetails, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceFolders" Content="{DynamicResource Ui.HomeFolders}" IsChecked="{Binding HomeFolders, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceWorlds" Content="{DynamicResource Ui.HomeWorlds}" IsChecked="{Binding HomeWorlds, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                    <CheckBox AutomationProperties.AutomationId="HomeChoiceServers" Content="{DynamicResource Ui.HomeServers}" IsChecked="{Binding HomeServers, Mode=TwoWay}" MinWidth="128" Margin="0,4,14,4" />
+                  </WrapPanel>
+                  <DockPanel Margin="0,12,0,4">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Padding="10,4" Content="{DynamicResource Ui.HomeResetOrder}"
+                            IsEnabled="{Binding HasCustomHomeOrder}" Command="{Binding ResetHomeOrderCommand}" />
+                    <TextBlock Text="{DynamicResource Ui.HomeCardOrder}" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <ItemsControl x:Name="HomeSectionOrder" ItemsSource="{Binding HomeSections}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <DockPanel Background="Transparent" Margin="0,2">
+                          <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Padding="10,4" Content="{DynamicResource Ui.FolderDown}"
+                                  Tag="down" IsEnabled="{Binding CanMoveDown}" Click="OnMoveHomeSection" />
+                          <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}" Padding="10,4" Content="{DynamicResource Ui.FolderUp}"
+                                  Tag="up" IsEnabled="{Binding CanMoveUp}" Click="OnMoveHomeSection" />
+                          <Border Cursor="SizeNS" Background="Transparent" Padding="4,5" PreviewMouseLeftButtonDown="OnBeginHomeDrag"
+                                  MouseMove="OnHomeDrag" PreviewMouseLeftButtonUp="OnEndHomeDrag" LostMouseCapture="OnHomeDragLost">
+                            <DockPanel>
+                              <Path Data="M0,1 H11 M0,5 H11 M0,9 H11" Stroke="{DynamicResource NexoTextMutedBrush}" StrokeThickness="1.25" VerticalAlignment="Center" />
+                              <TextBlock Text="{Binding Name}" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </DockPanel>
+                          </Border>
+                        </DockPanel>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 6. 语言 -->
+        <Border x:Name="LangTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupLang, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                    <TextBlock Text="{DynamicResource Ui.InterfaceLanguage}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.DisplayLanguage}" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox x:Name="UiLanguageBox" Grid.Column="1" DisplayMemberPath="DisplayName" SelectedValuePath="Code"
+                              ItemsSource="{Binding UiLanguageOptions}" SelectedValue="{Binding UiLanguageCode, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="1" Text="{DynamicResource Ui.RegionFormat}" VerticalAlignment="Center" FontSize="12.5" Margin="0,10,0,0" />
+                    <ComboBox x:Name="FormatCultureBox" Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
+                              DisplayMemberPath="DisplayName" SelectedValuePath="Code"
+                              ItemsSource="{Binding FormatCultureOptions}" SelectedValue="{Binding FormatCultureCode, Mode=TwoWay}" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Margin="0,8,0,0" Text="{Binding FormatExample}" FontSize="12"
+                               Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 7. 其他 -->
+        <Border x:Name="MiscTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupMisc, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.NetworkAndCache}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,0"
+                            Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                    <Button Grid.Column="2" Style="{StaticResource WinUiPrimaryButton}"
+                            Command="{Binding SaveGlobalSettingsCommand}" Content="{DynamicResource Ui.Save}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <ContentControl Content="{Binding}" ContentTemplate="{StaticResource GameLogLimitTemplate}" Margin="0,0,0,10" />
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="搜索和下载代理" ToolTip="仅用于搜索和下载资源。微软登录始终直连。" VerticalAlignment="Center" FontSize="12.5" />
+                    <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalProxyModeIndex}">
+                      <ComboBoxItem Content="{DynamicResource Ui.SystemProxy}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.DirectConnection}" />
+                      <ComboBoxItem Content="{DynamicResource Ui.CustomHTTPOrSOCKSProxy}" />
+                    </ComboBox>
+                  </Grid>
+                  <Grid Visibility="{Binding IsManualProxyMode, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.ProxyAddress}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalProxyAddress, UpdateSourceTrigger=PropertyChanged}"
+                             FontFamily="{StaticResource NexoMonoFontFamily}" Tag="http://127.0.0.1:7890" />
+                  </Grid>
+                  <Grid Visibility="{Binding IsManualProxyMode, Converter={StaticResource BoolToVis}}" Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="130" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="10" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.Credentials}" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBox Grid.Column="1" Text="{Binding GlobalProxyUsername, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.UsernameOptional}" />
+                    <PasswordBox x:Name="ProxyPasswordInput" Grid.Column="3" PasswordChanged="OnProxyPasswordChanged"
+                                 ToolTip="{DynamicResource Ui.Password}" AutomationProperties.Name="{DynamicResource Ui.Password}" />
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="DNS-over-HTTPS (DoH)" VerticalAlignment="Center" FontSize="12.5" />
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalDohEnabled}" />
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="{DynamicResource Ui.DisableHardwareAcceleration}" FontSize="12.5" />
+                      <TextBlock Text="{DynamicResource Ui.TryThisForFlickeringOrBlankWindows}" FontSize="11"
+                                 Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalDisableHwAccel}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <TextBlock Text="{DynamicResource Ui.DebugOptions}" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="56" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.AnimationRate}" FontSize="12.5" VerticalAlignment="Center" />
+                    <Slider x:Name="MotionRateSlider" Grid.Column="1" Margin="16,0,0,0" Minimum="0" Maximum="30" TickFrequency="1"
+                            IsSnapToTickEnabled="True" Value="{Binding AnimationTick, Mode=TwoWay, Delay=120}"
+                            AutomationProperties.Name="{DynamicResource Ui.AnimationRate}" />
+                    <TextBlock Grid.Column="2" Text="{Binding AnimationRateLabel}" FontSize="12" VerticalAlignment="Center" HorizontalAlignment="Right" />
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="{DynamicResource Ui.DebugLogging}" FontSize="12.5" TextWrapping="Wrap" />
+                      <TextBlock Text="{DynamicResource Ui.DebugLoggingHelp}" FontSize="11" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalDebugLogging}"
+                              AutomationProperties.Name="{DynamicResource Ui.DebugLogging}" />
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="{DynamicResource Ui.SkipFileReuse}" FontSize="12.5" TextWrapping="Wrap" />
+                      <TextBlock Text="{DynamicResource Ui.SkipFileReuseHelp}" FontSize="11" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalSkipFileReuse}"
+                              AutomationProperties.Name="{DynamicResource Ui.SkipFileReuse}" />
+                  </Grid>
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="{DynamicResource Ui.DebugDelay}" FontSize="12.5" TextWrapping="Wrap" />
+                      <TextBlock Text="{DynamicResource Ui.DebugDelayHelp}" FontSize="11" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource NexoTextMutedBrush}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalAddRandomDelay}"
+                              AutomationProperties.Name="{DynamicResource Ui.DebugDelay}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Ui.CacheSize}" FontSize="13" />
+                      <TextBlock Text="{Binding CacheSizeLabel}" FontSize="12" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding ClearCacheCommand}" Content="{DynamicResource Ui.ClearCache}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                      <TextBlock Text="{DynamicResource Ui.SettingsBackup}" FontSize="13" />
+                      <TextBlock Text="{DynamicResource Ui.ExportGlobalSettingsAsJSONOrRestore}" FontSize="11.5"
+                                 Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,0"
+                              Command="{Binding ExportGlobalSettingsCommand}" Content="{DynamicResource Ui.ExportSettings}" />
+                      <Button Style="{StaticResource WinUiSecondaryButton}"
+                              Command="{Binding ImportGlobalSettingsCommand}" Content="{DynamicResource Ui.ImportSettings}" />
+                    </StackPanel>
+                  </Grid>
+                  <dialogs:ModalPrompt IsOpen="{Binding ShowSettingsImport, Mode=OneWay}" Header="{DynamicResource Ui.ImportSettings}"
+                                       DismissCommand="{Binding CancelSettingsImportCommand}">
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock Text="{Binding SettingsImportSummary}" TextWrapping="Wrap" FontSize="13"/>
+                        <StackPanel Visibility="{Binding ShowImportedCommands, Converter={StaticResource BoolToVis}}" Margin="0,10,0,0">
+                          <CheckBox IsChecked="{Binding IncludeLaunchCommands}" HorizontalContentAlignment="Stretch">
+                            <TextBlock Text="{DynamicResource Ui.ReviewLaunchOptions}" TextWrapping="Wrap" />
+                          </CheckBox>
+                          <TextBox Text="{Binding ImportedLaunchText, Mode=OneWay}" IsReadOnly="True" MaxHeight="160" Margin="0,6,0,0"
+                                   TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" FontFamily="{StaticResource NexoMonoFontFamily}" FontSize="12" />
+                        </StackPanel>
+                        <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
+                          <Button Content="{DynamicResource Ui.Cancel}" Command="{Binding CancelSettingsImportCommand}" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,4"/>
+                          <Button Content="{DynamicResource Ui.ApplyImport}" Command="{Binding ConfirmSettingsImportCommand}" Style="{StaticResource WinUiPrimaryButton}" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </dialogs:ModalPrompt>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 8. 关于 -->
+        <Border x:Name="AboutTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupAbout, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="20">
+                <StackPanel>
+                  <TextBlock Text="{Binding LauncherVersion, StringFormat='Nexo Open {0}'}" FontSize="20" FontWeight="SemiBold" />
+                  <TextBlock Text="{DynamicResource Ui.LauncherLicense}" FontSize="12.5"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,4,0,8" />
+                  <TextBlock Text="© 2026 Nexo Project" FontSize="12.5"
+                             Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                  <TextBlock FontSize="12.5" TextWrapping="Wrap" Margin="0,4,0,12">
+                    <Hyperlink Command="{Binding OpenProjectRepositoryCommand}" Foreground="{DynamicResource NexoAccentBrush}"
+                               AutomationProperties.Name="{Binding ProjectRepositoryUrl}"><Run Text="{Binding ProjectRepositoryUrl, Mode=OneWay}" /></Hyperlink>
+                  </TextBlock>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <Expander Header="{DynamicResource Ui.BuiltWithWPFNET10CmlLibCore}" FontSize="13">
+                    <TextBlock Text="WPF, CmlLib.Core, fNbt, SQLite3MC, CommunityToolkit.Mvvm" Margin="8,6,8,4"
+                               FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                  </Expander>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 9. 游戏目录迁移 -->
+        <Border x:Name="MigrationTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupMigration, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{DynamicResource Ui.GameFolderMigration}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,0"
+                            Command="{Binding ResetCurrentSettingsCategoryCommand}" Content="{DynamicResource Ui.ResetDefaults}" />
+                    <Button Grid.Column="2" Style="{StaticResource WinUiPrimaryButton}"
+                            Command="{Binding SaveGlobalSettingsCommand}" Content="{DynamicResource Ui.SaveSettings2}" />
+                  </Grid>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,0,0,12" />
+                  <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Margin="0,0,12,0">
+                      <TextBlock Text="{DynamicResource Ui.LinkExistingGameFoldersOnFirstLaunch}" FontSize="13" FontWeight="Medium" />
+                      <TextBlock Text="{DynamicResource Ui.FoldersAndLoginFilesStayIntactSign}"
+                                 FontSize="11.5" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                    </StackPanel>
+                    <CheckBox Grid.Column="1" Style="{StaticResource WinUiToggleSwitch}" IsChecked="{Binding GlobalAutoMigrate}" />
+                  </Grid>
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding MigrationStatusLabel}" FontSize="12" Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}"
+                            Command="{Binding RunLegacyMigrationCommand}" Content="{DynamicResource Ui.LinkOldGameFolders}" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+
+        <!-- 10. 日志 -->
+        <Border x:Name="LogTabHost" IsVisibleChanged="OnSettingsTabVisible"
+                Visibility="{Binding IsSetupLog, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+          <Border.Resources>
+            <DataTemplate x:Key="TabBody">
+              <Border Style="{StaticResource WinUiCard}" Padding="18">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,10">
+                    <Button DockPanel.Dock="Right" Content="采集性能数据" Command="{Binding InspectPerformanceCommand}" Style="{StaticResource WinUiSecondaryButton}" />
+                    <TextBlock Text="性能诊断与启动历史" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" />
+                  </DockPanel>
+                  <StackPanel Visibility="{Binding PerformanceSummary, Converter={StaticResource StrToVis}}">
+                    <TextBlock Text="{Binding PerformanceSummary}" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <ComboBox ItemsSource="{Binding HistoryLabels}" SelectedIndex="{Binding HistoryIndex}" HorizontalAlignment="Left" />
+                    <TextBlock Text="{Binding LaunchComparison}" TextWrapping="Wrap" Margin="0,8,0,16" />
+                  </StackPanel>
+                  <TextBlock Text="{DynamicResource Ui.LauncherLogs}" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10" />
+                  <WrapPanel Margin="0,0,0,6">
+                    <Button Style="{StaticResource WinUiPrimaryButton}" Margin="0,0,6,6" Command="{Binding ExportLauncherLogsCommand}"
+                            CommandParameter="current" Content="{DynamicResource Ui.ExportSession}" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,6" Command="{Binding ExportLauncherLogsCommand}"
+                            CommandParameter="all" Content="{DynamicResource Ui.ExportAll}" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,6"
+                            Command="{Binding OpenLogsFolderCommand}" Content="{DynamicResource Ui.OpenFolder4}" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,6"
+                            Command="{Binding RefreshLogsCommand}" Content="{DynamicResource Ui.Reload2}" />
+                    <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,6"
+                            Command="{Binding ExportDiagnosticsCommand}" Content="{DynamicResource Ui.ExportDiagnostics}" />
+                    <Button Style="{StaticResource WinUiDangerButton}" Margin="0,0,6,6" IsEnabled="{Binding HasHistoricalLogs}"
+                            Command="{Binding RequestLogCleanupCommand}" Content="{DynamicResource Ui.ClearOldLogs}" />
+                  </WrapPanel>
+                  <dialogs:ModalPrompt IsOpen="{Binding ConfirmingLogCleanup, Mode=OneWay}" Header="{DynamicResource Ui.ClearOldLogs}"
+                                       DismissCommand="{Binding CancelLogCleanupCommand}">
+                    <DataTemplate>
+                      <StackPanel>
+                        <TextBlock Text="{Binding LogCleanupMessage}" TextWrapping="Wrap" FontSize="13"/>
+                        <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
+                          <Button Content="{DynamicResource Ui.Cancel}" Command="{Binding CancelLogCleanupCommand}" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,4"/>
+                          <Button Content="{DynamicResource Ui.ConfirmCleanup}" Command="{Binding ConfirmLogCleanupCommand}" Style="{StaticResource WinUiDangerButton}" Margin="0,0,0,4"/>
+                        </WrapPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </dialogs:ModalPrompt>
+                  <ListBox ItemsSource="{Binding LauncherLogs}" MaxHeight="270" Style="{StaticResource WinUiCardListBox}"
+                           ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.IsVirtualizing="True"
+                           VirtualizingPanel.VirtualizationMode="Recycling">
+                    <ListBox.ItemTemplate>
+                      <DataTemplate>
+                        <Button Style="{StaticResource WinUiSubtleButton}" HorizontalContentAlignment="Stretch" Padding="8,5"
+                                Command="{Binding DataContext.OpenLauncherLogCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" ToolTip="{Binding Path}">
+                          <Grid>
+                            <Grid.ColumnDefinitions>
+                              <ColumnDefinition Width="*" />
+                              <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" FontSize="12" />
+                            <TextBlock Grid.Column="1" Text="{Binding Summary}" FontSize="11" Margin="8,0,0,0"
+                                       Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" />
+                          </Grid>
+                        </Button>
+                      </DataTemplate>
+                    </ListBox.ItemTemplate>
+                  </ListBox>
+                  <Border Style="{StaticResource WinUiSeparator}" Margin="0,12,0,10" />
+                  <TextBlock Text="{DynamicResource Ui.Last80Entries}" FontWeight="SemiBold" Margin="0,0,0,6" />
+                  <ItemsControl ItemsSource="{Binding RecentLogs}">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock FontFamily="{StaticResource NexoMonoFontFamily}" FontSize="11"
+                                   Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,2">
+                          <Run Text="{Binding Timestamp, Mode=OneWay, StringFormat={}{0:HH:mm:ss}}" />
+                          <Run Text="{Binding Level, Mode=OneWay}" FontWeight="SemiBold" />
+                          <Run Text="{Binding Category, Mode=OneWay}" />
+                          <Run Text="{Binding Message, Mode=OneWay}" />
+                        </TextBlock>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </Border.Resources>
+        </Border>
+      </Grid>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

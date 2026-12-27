@@ -1,0 +1,149 @@
+<UserControl xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
+             x:Class="Nexo.Desktop.Views.ToolsHubView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <UserControl.Resources>
+    <Style x:Key="ToolCard" TargetType="Border" BasedOn="{StaticResource WinUiCard}">
+      <Setter Property="Padding" Value="18,15" />
+      <Setter Property="Margin" Value="0,0,0,12" />
+    </Style>
+    <Style x:Key="ToolTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14.5" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Margin" Value="0,0,0,10" />
+    </Style>
+    <Style x:Key="ToolText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource NexoTextSecondaryBrush}" />
+    </Style>
+    <Style x:Key="ToolButton" TargetType="Button" BasedOn="{StaticResource WinUiSecondaryButton}">
+      <Setter Property="Margin" Value="0,0,8,6" />
+    </Style>
+  </UserControl.Resources>
+  <DockPanel>
+    <Border DockPanel.Dock="Top" Style="{StaticResource ToolCard}" Padding="14,10"
+            Visibility="{Binding IsToolBusy, Converter={StaticResource BoolToVis}}">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSubtleButton}"
+                Command="{Binding CancelToolRequestCommand}" Content="{DynamicResource Ui.Cancel}" />
+        <TextBlock Text="{DynamicResource Ui.Loading}" Style="{StaticResource ToolText}" VerticalAlignment="Center" />
+      </DockPanel>
+    </Border>
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <StackPanel Margin="0,0,4,0">
+        <Border Style="{StaticResource ToolCard}">
+          <StackPanel>
+            <TextBlock Text="{DynamicResource Ui.Utilities}" Style="{StaticResource ToolTitle}" />
+            <WrapPanel>
+              <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.CreateShortcut}" Command="{Binding ToggleShortcutOptionsCommand}" />
+              <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.LaunchCount}" Command="{Binding ShowLaunchCountCommand}" />
+            </WrapPanel>
+            <dialogs:ModalPrompt IsOpen="{Binding ShowShortcutOptions, Mode=OneWay}" Header="{DynamicResource Ui.CreateShortcut}"
+                                 DismissCommand="{Binding ToggleShortcutOptionsCommand}">
+              <DataTemplate>
+                <StackPanel>
+                  <TextBlock Text="{DynamicResource Ui.AddNexoTo}" TextWrapping="Wrap" FontSize="13"/>
+                  <WrapPanel HorizontalAlignment="Right" Margin="0,16,0,0">
+                    <Button Content="{DynamicResource Ui.Cancel}" Command="{Binding ToggleShortcutOptionsCommand}" Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,8,4"/>
+                    <Button Content="{DynamicResource Ui.StartMenu}" Command="{Binding CreateLauncherShortcutCommand}" CommandParameter="start" Margin="0,0,8,4" Style="{StaticResource WinUiSecondaryButton}"/>
+                    <Button Content="{DynamicResource Ui.Desktop}" Command="{Binding CreateLauncherShortcutCommand}" CommandParameter="desktop" Style="{StaticResource WinUiPrimaryButton}" Margin="0,0,0,4"/>
+                  </WrapPanel>
+                </StackPanel>
+              </DataTemplate>
+            </dialogs:ModalPrompt>
+            <dialogs:ModalPrompt IsOpen="{Binding ShowLaunchCountDialog, Mode=OneWay}" Header="{DynamicResource Ui.LaunchCount}"
+                                 DismissCommand="{Binding CloseLaunchCountCommand}">
+              <DataTemplate>
+                <StackPanel>
+                  <TextBlock Text="{Binding LaunchCountText}" FontSize="15" Margin="0,4,0,18"/>
+                  <Button Content="{DynamicResource Ui.Close}" Command="{Binding CloseLaunchCountCommand}"
+                          Style="{StaticResource WinUiPrimaryButton}" HorizontalAlignment="Right" MinWidth="76"/>
+                </StackPanel>
+              </DataTemplate>
+            </dialogs:ModalPrompt>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource ToolCard}">
+          <StackPanel>
+            <TextBlock Text="{DynamicResource Ui.CustomDownload}" Style="{StaticResource ToolTitle}" />
+            <TextBox Text="{Binding ToolDownloadUrl, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.DownloadURLOrSharedFilePath}" />
+            <DockPanel Margin="0,8,0,8">
+              <Button DockPanel.Dock="Right" Command="{Binding ChooseToolDownloadFolderCommand}" Content="{DynamicResource Ui.ChooseFolder2}"
+                      Style="{StaticResource WinUiSecondaryButton}" Margin="8,0,0,0" />
+              <TextBox Text="{Binding ToolDownloadFolder, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.SaveTo2}" />
+            </DockPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Style="{StaticResource WinUiPrimaryButton}" Margin="8,0,0,0"
+                      Content="{DynamicResource Ui.Download2}" Command="{Binding StartToolDownloadCommand}" IsEnabled="{Binding CanStartToolDownload}" />
+              <TextBox Text="{Binding ToolDownloadName, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.FileName}" MaxLength="255" />
+            </DockPanel>
+            <WrapPanel Margin="0,8,0,0">
+              <Button Content="{DynamicResource Ui.OpenFolder2}" Style="{StaticResource WinUiSubtleButton}" Command="{Binding OpenToolFolderCommand}" />
+              <Button Content="{DynamicResource Ui.ViewDownloads}" Style="{StaticResource WinUiSubtleButton}" Command="{Binding OpenToolQueueCommand}" />
+            </WrapPanel>
+          </StackPanel>
+        </Border>
+        <StackPanel IsEnabled="{Binding IsToolBusy, Converter={StaticResource InvBoolConv}}">
+          <Border Style="{StaticResource ToolCard}">
+            <Expander Header="{DynamicResource Ui.DownloadAMinecraftSkin}" FontSize="13.5" IsExpanded="True">
+              <DockPanel Margin="0,10,0,0">
+                <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.SaveSkin2}" Margin="8,0,0,0"
+                        IsEnabled="{Binding CanSavePlayerSkin}" Command="{Binding SavePlayerSkinCommand}" />
+                <TextBox Text="{Binding ToolPlayer, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.PlayerName}" MaxLength="16" />
+              </DockPanel>
+            </Expander>
+          </Border>
+          <Border Style="{StaticResource ToolCard}">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Ui.QueryServer}" Style="{StaticResource ToolTitle}" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Check}" Margin="8,0,0,0"
+                        Command="{Binding QueryToolServerCommand}" />
+                <TextBox Text="{Binding ToolServer, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.ServerAddressOptionalPort}">
+                  <TextBox.InputBindings>
+                    <KeyBinding Key="Enter" Command="{Binding QueryToolServerCommand}" />
+                  </TextBox.InputBindings>
+                </TextBox>
+              </DockPanel>
+              <TextBlock Text="{Binding ToolServerResult}" Style="{StaticResource ToolText}" Margin="0,6,0,0" />
+            </StackPanel>
+          </Border>
+          <Border Style="{StaticResource ToolCard}">
+            <Expander Header="{DynamicResource Ui.CreateAchievement}" FontSize="13.5">
+              <StackPanel Margin="0,10,0,0">
+                <UniformGrid Columns="2">
+                  <TextBox Text="{Binding AchievementItem, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.ItemIDEGDiamond}" MaxLength="50" Margin="0,0,4,8" />
+                  <TextBox Text="{Binding AchievementTitle, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.AchievementTitle}" MaxLength="50" Margin="4,0,0,8" />
+                  <TextBox Text="{Binding AchievementLine, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.FirstLine}" MaxLength="50" Margin="0,0,4,8" />
+                  <TextBox Text="{Binding AchievementExtra, UpdateSourceTrigger=PropertyChanged}" Tag="{DynamicResource Ui.SecondLineOptional}" MaxLength="50" Margin="4,0,0,8" />
+                </UniformGrid>
+                <WrapPanel IsEnabled="{Binding CanGenerateAchievement}">
+                  <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.Preview}" Command="{Binding GenerateAchievementCommand}" CommandParameter="preview" />
+                  <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.SaveImage}" Command="{Binding GenerateAchievementCommand}" CommandParameter="save" />
+                </WrapPanel>
+                <Image Source="{Binding ToolAchievement, NotifyOnTargetUpdated=True}" TargetUpdated="OnPreviewUpdated" MaxHeight="128" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+              </StackPanel>
+            </Expander>
+          </Border>
+          <Border Style="{StaticResource ToolCard}">
+            <Expander Header="{DynamicResource Ui.CreateAvatar}" FontSize="13.5">
+              <StackPanel Margin="0,10,0,0">
+                <WrapPanel>
+                  <ComboBox SelectedIndex="{Binding ToolAvatarSize}" Width="126" Margin="0,0,8,6">
+                    <ComboBoxItem Content="64 × 64" />
+                    <ComboBoxItem Content="96 × 96" />
+                    <ComboBoxItem Content="128 × 128" />
+                  </ComboBox>
+                  <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.SelectSkin}" Command="{Binding ChooseAvatarSkinCommand}" />
+                  <Button Style="{StaticResource ToolButton}" Content="{DynamicResource Ui.SaveAvatar}" Command="{Binding SaveAvatarCommand}" />
+                </WrapPanel>
+                <Image Source="{Binding ToolAvatar, NotifyOnTargetUpdated=True}" TargetUpdated="OnPreviewUpdated" HorizontalAlignment="Left" Stretch="None" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+              </StackPanel>
+            </Expander>
+          </Border>
+        </StackPanel>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</UserControl>

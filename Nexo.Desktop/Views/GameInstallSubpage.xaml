@@ -1,0 +1,260 @@
+<UserControl xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
+             x:Class="Nexo.Desktop.Views.GameInstallSubpage"
+             xmlns:ctrl="clr-namespace:Nexo.Desktop.Controls"
+             xmlns:ui="clr-namespace:Nexo.Desktop"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <Grid>
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="312" />
+      <ColumnDefinition Width="12" />
+      <ColumnDefinition Width="*" />
+    </Grid.ColumnDefinitions>
+
+    <!-- Modular Left Summary & Name Card -->
+    <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Border Style="{StaticResource WinUiCard}" Padding="16">
+        <StackPanel>
+          <TextBlock Text="{DynamicResource Ui.GameVersion2}" FontSize="11.5" Foreground="{DynamicResource NexoTextMutedBrush}" />
+          <TextBlock Text="{Binding GameInstallTargetVersion, StringFormat='Minecraft {0}'}"
+                     FontSize="20" FontWeight="SemiBold" Margin="0,2,0,2" />
+          <TextBlock Text="{Binding GameInstallTargetReleaseDate}" FontSize="11.5"
+                     Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+
+          <Border Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="6" Padding="10,7" Margin="0,10,0,0">
+            <StackPanel>
+              <TextBlock Text="{DynamicResource Ui.SelectedComponents}" FontSize="11" Foreground="{DynamicResource NexoTextMutedBrush}" />
+              <TextBlock Text="{Binding GameInstallSelectionSummary}" FontSize="12" FontWeight="Medium"
+                         TextWrapping="Wrap" Margin="0,2,0,0" />
+              <TextBlock Text="{Binding GameInstallEstimate}" Foreground="{DynamicResource NexoTextSecondaryBrush}"
+                         FontSize="11.5" TextWrapping="Wrap" Margin="0,5,0,0" />
+            </StackPanel>
+          </Border>
+
+          <Border Style="{StaticResource WinUiSeparator}" Margin="0,12" />
+
+          <TextBlock Text="{DynamicResource Ui.VersionName}" FontSize="12" FontWeight="SemiBold" Margin="0,0,0,6" />
+          <TextBox AutomationProperties.Name="{DynamicResource Ui.VersionName}" AutomationProperties.AutomationId="GameInstallName"
+                   Text="{Binding GameInstallInstanceName, UpdateSourceTrigger=PropertyChanged}"
+                   Tag="{DynamicResource Ui.CustomizeTheVersionFolderName}">
+            <TextBox.InputBindings>
+              <KeyBinding Key="Enter" Command="{Binding StartGameInstallFromSubpageCommand}" />
+            </TextBox.InputBindings>
+          </TextBox>
+          <TextBlock Text="{Binding GameInstallNameError}" FontSize="11.5"
+                     Foreground="{DynamicResource NexoRedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"
+                     Visibility="{Binding HasGameInstallNameError, Converter={StaticResource BoolToVis}}" />
+
+          <Border Visibility="{Binding GameInstallHintText, Converter={StaticResource StrToVis}}"
+                  Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="5" Padding="9,7" Margin="0,10,0,0">
+            <TextBlock Text="{Binding GameInstallHintText}" FontSize="11.5"
+                       Foreground="{DynamicResource NexoAmberBrush}" TextWrapping="Wrap" />
+          </Border>
+
+          <dialogs:ModalPrompt IsOpen="{Binding IsInstallIsolationWarningVisible, Mode=OneWay}" Header="{DynamicResource Ui.EditConfirm}"
+                               DismissCommand="{Binding CancelInstallWithoutIsolationCommand}">
+            <DataTemplate>
+              <StackPanel>
+                <TextBlock Text="{DynamicResource Ui.InstallNoIsolationWarning}" Foreground="{DynamicResource NexoAmberBrush}"
+                           FontSize="12" TextWrapping="Wrap" />
+                <UniformGrid Columns="2" Margin="0,10,0,0">
+                  <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Back}" Margin="0,0,4,0"
+                          Command="{Binding CancelInstallWithoutIsolationCommand}" />
+                  <Button Style="{StaticResource WinUiPrimaryButton}" Content="{DynamicResource Ui.ContinueGameInstall}" Margin="4,0,0,0"
+                          Command="{Binding ConfirmInstallWithoutIsolationCommand}" />
+                </UniformGrid>
+              </StackPanel>
+            </DataTemplate>
+          </dialogs:ModalPrompt>
+          <Button Style="{StaticResource WinUiPrimaryButton}" Height="42" Margin="0,14,0,0"
+                  Visibility="{Binding IsInstallIsolationWarningVisible, Converter={StaticResource InvBoolToVis}}"
+                  HorizontalContentAlignment="Center"
+                  IsEnabled="{Binding CanStartGameInstall}"
+                  Command="{Binding StartGameInstallFromSubpageCommand}" Content="{DynamicResource Ui.Install2}" />
+        </StackPanel>
+      </Border>
+    </ScrollViewer>
+
+    <!-- Full-Stretch Right Expandable Loader Cards -->
+    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="0,0,4,0">
+        <Grid Margin="0,0,0,10">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+          </Grid.ColumnDefinitions>
+          <TextBlock Text="{DynamicResource Ui.OptionalComponentsChooseARecommendedVersionO}"
+                     FontSize="12" Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+          <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}" Padding="10,4" FontSize="11.5"
+                  Command="{Binding RefreshGameInstallLoadersCommand}" Content="{DynamicResource Ui.RefreshList}" />
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding GameInstallLoaders}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Border Visibility="{Binding IsVisible, Converter={StaticResource BoolToVis}}"
+                      Style="{StaticResource WinUiCard}" Margin="0,0,0,10">
+                <StackPanel>
+                  <!-- Card Header: Always interactive unless incompatible or empty -->
+                  <Grid>
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*" />
+                      <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+
+                    <Button Grid.Column="0" Style="{StaticResource WinUiSubtleButton}" HorizontalContentAlignment="Stretch"
+                            Padding="14,12" IsEnabled="{Binding CanInteract}"
+                            AutomationProperties.Name="{ui:FormatLabel Expand, Path=DisplayName}"
+                            Command="{Binding DataContext.ToggleGameInstallLoaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                            CommandParameter="{Binding}">
+                      <Grid>
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <Image Width="32" Height="32" HorizontalAlignment="Left" ctrl:ResourceArtwork.Item="{Binding}"/>
+                        <StackPanel VerticalAlignment="Center" Margin="43,0,12,0">
+                          <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" />
+                          <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
+                                     Foreground="{DynamicResource NexoTextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="1" Text="{Binding HeaderStatus}" FontSize="12" VerticalAlignment="Center"
+                                   MaxWidth="146" TextTrimming="CharacterEllipsis" ToolTip="{Binding HeaderStatus}"
+                                   Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding ExpandGlyph}" FontSize="12" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource NexoTextMutedBrush}" />
+                      </Grid>
+                    </Button>
+
+                    <!-- Quick Actions Outside Toggle Button (No nested Button focus conflict!) -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,12,0">
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" FontSize="11.5"
+                              Visibility="{Binding CanQuickSelectRecommended, Converter={StaticResource BoolToVis}}"
+                              AutomationProperties.AutomationId="{Binding DisplayName, StringFormat='Recommended.{0}'}"
+                              AutomationProperties.Name="{ui:FormatLabel RecommendedForLoader, Path=DisplayName}"
+                              Command="{Binding DataContext.QuickSelectGameInstallRecommendedCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}" MaxWidth="142" ToolTip="{Binding QuickSelectLabel}">
+                              <TextBlock Text="{Binding QuickSelectLabel}" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" FontSize="11.5"
+                              Visibility="{Binding CanRetry, Converter={StaticResource BoolToVis}}"
+                              Command="{Binding DataContext.ToggleGameInstallLoaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}" Content="{DynamicResource Ui.Retry}" />
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" FontSize="11.5"
+                              Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}"
+                              AutomationProperties.AutomationId="{Binding DisplayName, StringFormat='Deselect.{0}'}"
+                              AutomationProperties.Name="{ui:FormatLabel DeselectLoader, Path=DisplayName}"
+                              Command="{Binding DataContext.ClearGameInstallLoaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                              CommandParameter="{Binding}" Content="{DynamicResource Ui.Clear}" />
+                    </StackPanel>
+                  </Grid>
+
+                  <!-- Expanded Version Picker Drawer -->
+                  <Border ctrl:ControlMotion.Reveal="True" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}"
+                          BorderBrush="{DynamicResource NexoSeparatorBrush}" BorderThickness="0,1,0,0" Padding="12,10">
+                    <StackPanel>
+                      <!-- Search & Stable Filter Bar -->
+                      <Grid Visibility="{Binding ShowFilterBar, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition Width="*" />
+                          <ColumnDefinition Width="Auto" />
+                          <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox Text="{Binding SearchKeyword, UpdateSourceTrigger=PropertyChanged, Delay=100}"
+                                 Tag="{DynamicResource Ui.FilterByVersionDateOrCompatibleForge}" FontSize="12" Padding="8,5" Margin="0,0,10,0" />
+                        <CheckBox Grid.Column="1" IsChecked="{Binding OnlyStable}" Content="{DynamicResource Ui.StableOnly}"
+                                  Visibility="{Binding HasUnstableVersions, Converter={StaticResource BoolToVis}}"
+                                  VerticalAlignment="Center" Margin="0,0,10,0" />
+                        <TextBlock Grid.Column="2" Text="{Binding FilterSummaryLabel}" FontSize="11.5"
+                                   Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" />
+                      </Grid>
+
+                      <TextBlock Visibility="{Binding IsLoading, Converter={StaticResource BoolToVis}}"
+                                 Text="{DynamicResource Ui.LoadingVersionsFromMirrors}" FontSize="12" HorizontalAlignment="Center" Margin="0,14"
+                                 Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+
+                      <StackPanel Visibility="{Binding HasFailed, Converter={StaticResource BoolToVis}}"
+                                  HorizontalAlignment="Center" Margin="0,12">
+                        <TextBlock Text="{DynamicResource Ui.UnableToLoadVersionsCheckYourConnection}" FontSize="12"
+                                   Foreground="{DynamicResource NexoRedBrush}" HorizontalAlignment="Center" Margin="0,0,0,8" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" HorizontalAlignment="Center" Padding="12,4"
+                                Command="{Binding DataContext.ToggleGameInstallLoaderCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}" Content="{DynamicResource Ui.TryAgain}" />
+                      </StackPanel>
+
+                      <TextBlock Visibility="{Binding ShowEmptyState, Converter={StaticResource BoolToVis}}"
+                                 Text="{Binding EmptyStateText}" FontSize="12" HorizontalAlignment="Center" Margin="0,14"
+                                 Foreground="{DynamicResource NexoTextMutedBrush}" />
+
+                      <ListBox Style="{StaticResource WinUiCardListBox}"
+                               ctrl:ControlMotion.Reveal="True" Visibility="{Binding ShowVersionList, Converter={StaticResource BoolToVis}}"
+                               ItemsSource="{Binding Versions}" MaxHeight="280" ScrollViewer.CanContentScroll="True"
+                               VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                               VirtualizingPanel.ScrollUnit="Pixel">
+                        <ListBox.ItemTemplate>
+                          <DataTemplate>
+                            <Button Style="{StaticResource WinUiSubtleButton}" HorizontalContentAlignment="Stretch" Padding="10,7"
+                                    Command="{Binding DataContext.SelectGameInstallLoaderVersionCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                    CommandParameter="{Binding}">
+                              <Grid>
+                                <Grid.ColumnDefinitions>
+                                  <ColumnDefinition Width="*" />
+                                  <ColumnDefinition Width="Auto" />
+                                  <ColumnDefinition Width="Auto" />
+                                  <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding DisplayVersion}" FontSize="12.5" FontWeight="Medium"
+                                             FontFamily="{StaticResource NexoMonoFontFamily}" VerticalAlignment="Center" />
+                                  <!-- Recommended Green Badge -->
+                                  <Border Visibility="{Binding IsRecommendedBadge, Converter={StaticResource BoolToVis}}"
+                                          Background="{DynamicResource NexoGreenSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource NexoGreenBrush}" />
+                                  </Border>
+                                  <!-- Stable Blue Badge -->
+                                  <Border Visibility="{Binding IsStableBadge, Converter={StaticResource BoolToVis}}"
+                                          Background="{DynamicResource NexoAccentSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                               Foreground="{DynamicResource NexoAccentBrush}" />
+                                  </Border>
+                                  <!-- Beta / Preview Amber Badge -->
+                                  <Border Visibility="{Binding IsPreviewBadge, Converter={StaticResource BoolToVis}}"
+                                          Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                               Foreground="{DynamicResource NexoAmberBrush}" />
+                                  </Border>
+                                </StackPanel>
+
+                                <!-- OptiFine <-> Forge Compatibility Tag -->
+                                <Border Grid.Column="1" Visibility="{Binding HasForgeCompatText, Converter={StaticResource BoolToVis}}"
+                                        Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="4" Padding="7,1.5" Margin="0,0,10,0" VerticalAlignment="Center">
+                                  <TextBlock Text="{Binding ForgeCompatText}" FontSize="10.5"
+                                             Foreground="{DynamicResource NexoTextSecondaryBrush}" />
+                                </Border>
+
+                                <!-- Release Date -->
+                                <TextBlock Grid.Column="2" Text="{Binding ReleaseDate}"
+                                           Visibility="{Binding HasReleaseDate, Converter={StaticResource BoolToVis}}"
+                                           FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
+                                           Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
+
+                                <TextBlock Grid.Column="3" Text="{Binding ActionLabel}" FontSize="11.5" FontWeight="Medium"
+                                           Foreground="{DynamicResource NexoAccentBrush}" VerticalAlignment="Center" />
+                              </Grid>
+                            </Button>
+                          </DataTemplate>
+                        </ListBox.ItemTemplate>
+                      </ListBox>
+                    </StackPanel>
+                  </Border>
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

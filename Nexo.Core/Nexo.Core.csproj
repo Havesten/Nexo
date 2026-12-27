@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup Condition="'$(NexoPublicClientId)' != ''">
+    <AssemblyMetadata Include="MicrosoftClientId" Value="$(NexoPublicClientId)" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <RootNamespace>Nexo.Core</RootNamespace>
+    <AssemblyName>Nexo.Core</AssemblyName>
+    <Description>Nexo Minecraft Launcher Core Library (Zero UI dependencies)</Description>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Nexo.Tests" />
+    <InternalsVisibleTo Include="Nexo" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <NexoText Include="Download\mod-translations.json" />
+    <EmbeddedResource Include="LaunchAssets\game-fix.jar;LaunchAssets\java-wrapper.jar;LaunchAssets\legacyfix.jar;LaunchAssets\loader-bridge.jar;LaunchAssets\lwjgl-unsafe-agent.jar;LaunchAssets\game-fix-LICENSE.txt;LaunchAssets\java-wrapper-LICENSE.txt;LaunchAssets\legacyfix-LICENSE.txt;LaunchAssets\log4j2-debug.xml;LaunchAssets\log4j2-legacy-debug.xml"
+                      LogicalName="Nexo.Launch.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\LICENSE" LogicalName="Nexo.Launch.apache-LICENSE.txt" />
+    <EmbeddedResource Include="..\THIRD-PARTY-NOTICES.md" LogicalName="Nexo.Launch.THIRD-PARTY-NOTICES.md" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="CmlLib.Core" />
+    <PackageReference Include="Microsoft.Data.Sqlite.Core" />
+    <PackageReference Include="SQLite3MC.PCLRaw.bundle" />
+    <PackageReference Include="SQLitePCLRaw.core" />
+    <PackageReference Include="fNbt" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,21 @@
+<Project>
+  <!-- Keep text catalogs small in framework-dependent builds. Use the SDK's own
+       ZIP task so restore, build and publish do not require a separate packer. -->
+  <PropertyGroup>
+    <NexoTextSource>$(IntermediateOutputPath)NexoCatalog\</NexoTextSource>
+    <NexoTextPackage>$(IntermediateOutputPath)NexoCatalog.zip</NexoTextPackage>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(MSBuildProjectName)' == 'Nexo.Core' or '$(MSBuildProjectName)' == 'Nexo.Desktop'">
+    <EmbeddedResource Include="$(NexoTextPackage)" LogicalName="Nexo.Catalog.zip" />
+  </ItemGroup>
+  <Target Name="BuildNexoCatalog" BeforeTargets="PrepareForBuild"
+          Condition="'@(NexoText)' != '' and ('$(MSBuildProjectName)' == 'Nexo.Core' or '$(MSBuildProjectName)' == 'Nexo.Desktop')"
+          Inputs="@(NexoText);$(MSBuildProjectFullPath);$(MSBuildThisFileFullPath)" Outputs="$(NexoTextPackage)">
+    <MakeDir Directories="$(NexoTextSource)" />
+    <Copy SourceFiles="@(NexoText)" DestinationFolder="$(NexoTextSource)" />
+    <ZipDirectory SourceDirectory="$(NexoTextSource)" DestinationFile="$(NexoTextPackage)" Overwrite="true" />
+    <ItemGroup>
+      <FileWrites Include="$(NexoTextPackage);@(NexoText->'$(NexoTextSource)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+</Project>

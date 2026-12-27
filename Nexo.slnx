@@ -1,0 +1,12 @@
+<Solution>
+  <Configurations>
+    <BuildType Name="Debug" />
+    <BuildType Name="Release" />
+    <Platform Name="AnyCPU" />
+    <Platform Name="x64" />
+    <Platform Name="ARM64" />
+  </Configurations>
+  <Project Path="Nexo.Core\Nexo.Core.csproj" Type="C#" />
+  <Project Path="Nexo.Desktop\Nexo.Desktop.csproj" Type="C#" />
+  <Project Path="Nexo.Tests\Nexo.Tests.csproj" Type="C#" />
+</Solution>

@@ -1,0 +1,93 @@
+<local:WorkspacePanel x:Class="Nexo.Desktop.Views.ServerBuildPanel" x:ClassModifier="internal"
+  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+  xmlns:local="clr-namespace:Nexo.Desktop.Views" >
+  <DockPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+      <ProgressBar x:Name="Bar" Height="4" Maximum="100" Visibility="Collapsed" Margin="0,0,0,8" />
+      <TextBlock x:Name="Status" TextWrapping="Wrap" MaxHeight="76" TextTrimming="CharacterEllipsis" ToolTip="{Binding RelativeSource={RelativeSource Self},Path=Text}" />
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+        <Button x:Name="Save" Content="{DynamicResource Ui.SaveSettings}" Style="{StaticResource WinUiSubtleButton}" Click="SaveOptions" Margin="0,0,8,0"/>
+        <Button x:Name="Back" Content="{DynamicResource Ui.Close}" Style="{StaticResource WinUiSecondaryButton}" Click="Cancel" Margin="0,0,8,0" />
+        <Button x:Name="Create" Content="{DynamicResource Ui.BuildServer}" Click="Build" Style="{StaticResource WinUiPrimaryButton}"/>
+      </StackPanel>
+    </StackPanel>
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel x:Name="Editor">
+        <TextBlock x:Name="GameTitle" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,12" />
+        <Border Style="{StaticResource WinUiCard}" Padding="16,12" Margin="0,0,0,12">
+          <StackPanel>
+            <DockPanel>
+              <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{DynamicResource Ui.ChooseFolder}" Click="Browse" Style="{StaticResource WinUiSecondaryButton}" />
+              <TextBox x:Name="Destination" Tag="{DynamicResource Ui.ServerTargetFolder}"/>
+            </DockPanel>
+            <TextBlock Text="{DynamicResource Ui.ServerDescription}" Margin="0,12,0,5"/>
+            <TextBox x:Name="Motd" Text="A Minecraft Server" MaxLength="160"/>
+            <UniformGrid Columns="3" Margin="0,12,0,0">
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="{DynamicResource Ui.ServerPort}" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="Port" Text="25565" Margin="0,5,0,0" MaxLength="5"/>
+              </StackPanel>
+              <StackPanel Margin="0,0,8,0">
+                <TextBlock Text="{DynamicResource Ui.ServerMaxPlayers}" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="Players" Text="20" Margin="0,5,0,0" MaxLength="6"/>
+              </StackPanel>
+              <StackPanel>
+                <TextBlock Text="{DynamicResource Ui.ServerMaxMemory}" TextTrimming="CharacterEllipsis"/>
+                <TextBox x:Name="Memory" Text="4096" Margin="0,5,0,0" MaxLength="7"/>
+              </StackPanel>
+            </UniformGrid>
+            <DockPanel Margin="0,12,0,0">
+              <ComboBox x:Name="JavaMode" Width="140" SelectedIndex="0" DockPanel.Dock="Left" Margin="0,0,8,0" SelectionChanged="JavaChanged">
+                <ComboBoxItem Content="{DynamicResource Ui.ServerJavaSame}"/>
+                <ComboBoxItem Content="{DynamicResource Ui.ServerJavaSystem}"/>
+                <ComboBoxItem Content="{DynamicResource Ui.VerCommonOptionCustomize}"/>
+              </ComboBox>
+              <TextBox x:Name="Jvm" Tag="{DynamicResource Ui.JvmArgsCaption}" ToolTip="{DynamicResource Ui.JvmArgsCaption}" MaxLength="4096"/>
+            </DockPanel>
+            <DockPanel x:Name="CustomJava" Margin="0,8,0,0" Visibility="Collapsed">
+              <Button DockPanel.Dock="Right" Click="SelectJava" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.ServerJavaPath}" Margin="8,0,0,0"/>
+              <TextBox x:Name="JavaPath" Tag="java.exe"/>
+            </DockPanel>
+          </StackPanel>
+        </Border>
+        <Border Style="{StaticResource WinUiCard}" Padding="16,12">
+          <StackPanel>
+            <TextBlock Text="{DynamicResource Ui.Saves}" Margin="0,0,0,5" />
+            <ComboBox x:Name="World"/>
+            <WrapPanel x:Name="Extras" Margin="0,10,0,0">
+              <CheckBox x:Name="Mods" Click="DetectionChanged" Content="{DynamicResource Ui.ServerMods}" Margin="0,0,20,7" IsChecked="True"/>
+              <CheckBox x:Name="Configs" Click="Filter" IsChecked="True" Content="{DynamicResource Ui.ServerConfigs}" Margin="0,0,20,7"/>
+              <CheckBox x:Name="DetectClientMods" Click="DetectionChanged" Content="{DynamicResource Ui.ServerDetectMods}" Margin="0,0,0,7"
+                        ToolTip="{DynamicResource Ui.ServerDetectHint}" IsEnabled="{Binding ElementName=Mods, Path=IsChecked}"/>
+            </WrapPanel>
+            <Expander x:Name="Selection" Header="{DynamicResource Ui.ServerChooseFiles}" Margin="0,0,0,4" Expanded="ShowFiles">
+              <StackPanel x:Name="FilePicker">
+                <DockPanel Margin="0,8,0,6">
+                  <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.Deselect}" Click="SelectVisible" Style="{StaticResource WinUiSubtleButton}"/>
+                  <Button DockPanel.Dock="Right" Tag="all" Content="{DynamicResource Ui.SelectAll}" Click="SelectVisible" Style="{StaticResource WinUiSubtleButton}"/>
+                  <TextBox x:Name="Search" Tag="{DynamicResource Ui.PackFileSearch}" TextChanged="Filter"/>
+                </DockPanel>
+                <ListBox x:Name="Files" Style="{StaticResource WinUiPanelList}" Height="196">
+                  <ListBox.ItemTemplate>
+                    <DataTemplate>
+                      <DockPanel Margin="4,3" ToolTip="{Binding Item.RelativePath}">
+                        <TextBlock DockPanel.Dock="Right" Text="{DynamicResource Ui.ServerClientOnly}" Foreground="{DynamicResource NexoTextMutedBrush}"
+                                   Visibility="{Binding Item.ClientOnly,Converter={StaticResource BoolToVis}}" Margin="10,0,0,0"/>
+                        <CheckBox IsChecked="{Binding Selected,Mode=TwoWay}" IsEnabled="{Binding CanChoose}" Click="UpdateCount">
+                          <TextBlock Text="{Binding Item.RelativePath}" TextTrimming="CharacterEllipsis"/>
+                        </CheckBox>
+                      </DockPanel>
+                    </DataTemplate>
+                  </ListBox.ItemTemplate>
+                </ListBox>
+                <TextBlock x:Name="Count" Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,6,0,0"/>
+              </StackPanel>
+            </Expander>
+            <TextBlock x:Name="Hint" Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </DockPanel>
+</local:WorkspacePanel>
