@@ -5,29 +5,29 @@
     <TextBlock x:Name="PackName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,0,0,12"/>
     <StackPanel x:Name="Fields" IsEnabled="False">
       <StackPanel>
-        <ComboBox x:Name="Files" DisplayMemberPath="DisplayName" SelectionChanged="FileChanged" AutomationProperties.Name="配置文件"/>
+        <ComboBox x:Name="Files" DisplayMemberPath="DisplayName" SelectionChanged="FileChanged" AutomationProperties.Name="{DynamicResource Ui.ShaderConfigFile}"/>
         <DockPanel x:Name="PresetBar" Visibility="Collapsed" Margin="0,8,0,0">
-          <Button x:Name="ApplyPreset" DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource WinUiSecondaryButton}" Content="填入预设" Click="ChoosePreset"/>
-          <ComboBox x:Name="Presets" DisplayMemberPath="Name" AutomationProperties.Name="光影预设"/>
+          <Button x:Name="ApplyPreset" DockPanel.Dock="Right" Margin="8,0,0,0" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.FillPreset}" Click="ChoosePreset"/>
+          <ComboBox x:Name="Presets" DisplayMemberPath="Name" AutomationProperties.Name="{DynamicResource Ui.ShaderPreset}"/>
         </DockPanel>
         <DockPanel Margin="0,8,0,0">
-          <Button DockPanel.Dock="Right" Content="下一项" Style="{StaticResource WinUiSubtleButton}" Click="NextOption"/>
-          <Button DockPanel.Dock="Right" Content="上一项" Style="{StaticResource WinUiSubtleButton}" Click="PreviousOption" Margin="6,0,0,0"/>
-          <TextBox x:Name="SearchOption" Tag="查找配置项" MaxLength="128" AutomationProperties.Name="查找配置项" PreviewKeyDown="ConfigSearchKey"/>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.NextOption}" Style="{StaticResource WinUiSubtleButton}" Click="NextOption"/>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.PreviousOption}" Style="{StaticResource WinUiSubtleButton}" Click="PreviousOption" Margin="6,0,0,0"/>
+          <TextBox x:Name="SearchOption" Tag="{DynamicResource Ui.FindOption}" MaxLength="128" AutomationProperties.Name="{DynamicResource Ui.FindOption}" PreviewKeyDown="ConfigSearchKey"/>
         </DockPanel>
         <TextBox x:Name="Editor" Height="188" PreviewKeyDown="ConfigSearchKey" IsInactiveSelectionHighlightEnabled="True" TextWrapping="NoWrap" VerticalContentAlignment="Top"
                  Margin="0,10,0,8" FontFamily="Consolas, Microsoft YaHei UI" MaxLength="524288"
                  VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
-                 AcceptsTab="True" AcceptsReturn="True" TextChanged="Edited" AutomationProperties.Name="配置内容"/>
+                 AcceptsTab="True" AcceptsReturn="True" TextChanged="Edited" AutomationProperties.Name="{DynamicResource Ui.ConfigContents}"/>
         <TextBlock x:Name="FileHint" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}"/>
       </StackPanel>
     </StackPanel>
-    <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,12,0,0" Text="正在读取…"/>
+    <TextBlock x:Name="Status" TextWrapping="Wrap" Margin="0,12,0,0" Text="{DynamicResource Ui.ReadingFile}"/>
     <DockPanel Margin="0,16,0,0">
-      <Button x:Name="Restore" Style="{StaticResource WinUiSubtleButton}" Visibility="Collapsed" Content="恢复备份" Click="RestoreClicked"/>
+      <Button x:Name="Restore" Style="{StaticResource WinUiSubtleButton}" Visibility="Collapsed" Content="{DynamicResource Ui.RestoreBackup}" Click="RestoreClicked"/>
       <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-        <Button x:Name="CloseButton" Style="{StaticResource WinUiSecondaryButton}" Content="关闭" Click="CloseClicked"/>
-        <Button x:Name="Apply" Content="保存" Style="{StaticResource WinUiPrimaryButton}" IsEnabled="False" Margin="8,0,0,0" Click="ApplyClicked"/>
+        <Button x:Name="CloseButton" Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Close}" Click="CloseClicked"/>
+        <Button x:Name="Apply" Content="{DynamicResource Ui.Save}" Style="{StaticResource WinUiPrimaryButton}" IsEnabled="False" Margin="8,0,0,0" Click="ApplyClicked"/>
       </StackPanel>
     </DockPanel>
   </StackPanel>

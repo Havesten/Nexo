@@ -51,7 +51,7 @@ internal sealed partial class PickerPanel : System.Windows.Controls.UserControl,
         var parts = options.Filter.Split('|');
         for (int i = 0; i + 1 < parts.Length; i += 2)
         {
-            Kinds.Items.Add(parts[i]);
+            Kinds.Items.Add(UiText.Get(parts[i]));
             _filters.Add(parts[i+1].Split(';', StringSplitOptions.RemoveEmptyEntries));
         }
         if (_filters.Count == 0) { Kinds.Items.Add(UiText.Get("所有文件")); _filters.Add(["*.*"]); }

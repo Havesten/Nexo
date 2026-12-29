@@ -124,7 +124,7 @@ public sealed partial class MainWindowViewModel
         {
             await _gameAuth.RemoveAccountAsync(account.Id, _lifetime.Token);
             await RefreshGameAccountsAsync();
-            ShowToast($"已移除游戏账户：{account.Username}");
+            ShowToast(UiText.Text("已移除游戏账户：{0}", account.Username));
         }
         catch (OperationCanceledException) when (_lifetime.IsCancellationRequested) { }
         catch (Exception ex) { ShowToast(ex.Message, isError: true); }
@@ -419,7 +419,7 @@ public sealed partial class MainWindowViewModel
             if (SelectedGameAccount?.Id == account.Id) SelectedGameAccount = null;
             await RefreshGameAccountsAsync();
             IsAccountSwitcherOpen = false;
-            ShowToast($"已登录微软正版账户：{account.Username}");
+            ShowToast(UiText.Text("已登录微软正版账户：{0}", account.Username));
         }
         catch (MicrosoftAccountException ex)
         {

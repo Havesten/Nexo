@@ -1,0 +1,31 @@
+name: Build Nexo Open
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Test and publish Windows x64
+        shell: pwsh
+        run: ./scripts/build-open.ps1 -Runtime win-x64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nexo-Open-win-x64
+          path: |
+            artifact/nexo-open-win-x64/Nexo.exe
+            artifact/nexo-open-win-x64.sha256
+          if-no-files-found: error

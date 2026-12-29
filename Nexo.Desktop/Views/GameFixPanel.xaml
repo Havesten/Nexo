@@ -24,7 +24,7 @@
                 <CheckBox x:Name="Protect" VerticalAlignment="Center" Content="{DynamicResource Ui.ProtectLog}"/>
               </DockPanel>
               <CheckBox x:Name="InputFix" Margin="0,8,0,0" IsEnabled="False">
-                <TextBlock><Run Text="{DynamicResource Ui.ImeFix}"/><Run Text="  1.5.2 – 1.8.x 自动启用" Foreground="{DynamicResource NexoTextSecondaryBrush}"/></TextBlock>
+                <TextBlock><Run Text="{DynamicResource Ui.ImeFix}"/><Run Text="{DynamicResource Ui.LegacyInput}" Foreground="{DynamicResource NexoTextSecondaryBrush}"/></TextBlock>
               </CheckBox>
             </StackPanel>
           </Border>

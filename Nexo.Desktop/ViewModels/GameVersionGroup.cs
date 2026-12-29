@@ -20,7 +20,6 @@ public sealed partial class GameVersionGroup : ObservableObject
     private bool _isExpanded;
 
     public string ExpandGlyph => IsExpanded ? "▴" : "▾";
-    public string CountLabel => $"{Versions.Count} 个版本";
 
     public GameVersionGroup(string key, string title, string subtitle, bool isExpanded, IEnumerable<ResourceSearchItem> versions)
     {

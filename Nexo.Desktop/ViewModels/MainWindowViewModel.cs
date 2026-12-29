@@ -421,7 +421,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     private List<ModEntry> _selectedModsBatch = [];
     public bool HasSelectedModsBatch => _selectedModsBatch.Count > 0;
     public bool HasSelectedModUpdates => _selectedModsBatch.Any(m => m.HasUpdate);
-    public string SelectedModsBatchLabel => $"已选 {_selectedModsBatch.Count} 个 Mod";
+    public string SelectedModsBatchLabel => UiText.Text("已选 {0} 个 Mod", _selectedModsBatch.Count);
     [ObservableProperty] private bool _isResourcePreviewOpen;
     [ObservableProperty] private WorldSaveDetails? _selectedSaveDetails;
     [ObservableProperty] private bool _isSaveDetailsOpen;
@@ -534,7 +534,7 @@ public sealed partial class MainWindowViewModel : ObservableObject
     [ObservableProperty] private int _globalThreads = 64;
     [ObservableProperty] private int _globalDownloadBandwidthLimitKbps;
     public string DownloadBandwidthLimitLabel => GlobalDownloadBandwidthLimitKbps <= 0
-        ? "不限速"
+        ? UiText.Get("不限速")
         : GlobalDownloadBandwidthLimitKbps >= 1024 ? $"{GlobalDownloadBandwidthLimitKbps / 1024d:0.##} MB/s"
         : $"{GlobalDownloadBandwidthLimitKbps} KB/s";
     [ObservableProperty] private bool _globalPreferZhMod = true;

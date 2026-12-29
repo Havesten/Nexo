@@ -41,13 +41,13 @@
               <KeyBinding Key="Enter" Command="{Binding StartGameInstallFromSubpageCommand}" />
             </TextBox.InputBindings>
           </TextBox>
-          <TextBlock Text="{Binding GameInstallNameError}" FontSize="11.5"
+          <TextBlock Text="{ui:FormatLabel Path=GameInstallNameError}" FontSize="11.5"
                      Foreground="{DynamicResource NexoRedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"
                      Visibility="{Binding HasGameInstallNameError, Converter={StaticResource BoolToVis}}" />
 
           <Border Visibility="{Binding GameInstallHintText, Converter={StaticResource StrToVis}}"
                   Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="5" Padding="9,7" Margin="0,10,0,0">
-            <TextBlock Text="{Binding GameInstallHintText}" FontSize="11.5"
+            <TextBlock Text="{ui:FormatLabel Path=GameInstallHintText}" FontSize="11.5"
                        Foreground="{DynamicResource NexoAmberBrush}" TextWrapping="Wrap" />
           </Border>
 
@@ -116,7 +116,7 @@
                         <Image Width="32" Height="32" HorizontalAlignment="Left" ctrl:ResourceArtwork.Item="{Binding}"/>
                         <StackPanel VerticalAlignment="Center" Margin="43,0,12,0">
                           <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" />
-                          <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
+                          <TextBlock Text="{ui:FormatLabel Path=Subtitle}" FontSize="11.5"
                                      Foreground="{DynamicResource NexoTextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                         </StackPanel>
                         <TextBlock Grid.Column="1" Text="{Binding HeaderStatus}" FontSize="12" VerticalAlignment="Center"
@@ -210,19 +210,19 @@
                                   <!-- Recommended Green Badge -->
                                   <Border Visibility="{Binding IsRecommendedBadge, Converter={StaticResource BoolToVis}}"
                                           Background="{DynamicResource NexoGreenSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5" FontWeight="SemiBold"
+                                    <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5" FontWeight="SemiBold"
                                                Foreground="{DynamicResource NexoGreenBrush}" />
                                   </Border>
                                   <!-- Stable Blue Badge -->
                                   <Border Visibility="{Binding IsStableBadge, Converter={StaticResource BoolToVis}}"
                                           Background="{DynamicResource NexoAccentSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                    <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5"
                                                Foreground="{DynamicResource NexoAccentBrush}" />
                                   </Border>
                                   <!-- Beta / Preview Amber Badge -->
                                   <Border Visibility="{Binding IsPreviewBadge, Converter={StaticResource BoolToVis}}"
                                           Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                    <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5"
                                                Foreground="{DynamicResource NexoAmberBrush}" />
                                   </Border>
                                 </StackPanel>
@@ -230,7 +230,7 @@
                                 <!-- OptiFine <-> Forge Compatibility Tag -->
                                 <Border Grid.Column="1" Visibility="{Binding HasForgeCompatText, Converter={StaticResource BoolToVis}}"
                                         Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="4" Padding="7,1.5" Margin="0,0,10,0" VerticalAlignment="Center">
-                                  <TextBlock Text="{Binding ForgeCompatText}" FontSize="10.5"
+                                  <TextBlock Text="{ui:FormatLabel Path=ForgeCompatText}" FontSize="10.5"
                                              Foreground="{DynamicResource NexoTextSecondaryBrush}" />
                                 </Border>
 
@@ -240,7 +240,7 @@
                                            FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
                                            Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
 
-                                <TextBlock Grid.Column="3" Text="{Binding ActionLabel}" FontSize="11.5" FontWeight="Medium"
+                                <TextBlock Grid.Column="3" Text="{ui:FormatLabel Path=ActionLabel}" FontSize="11.5" FontWeight="Medium"
                                            Foreground="{DynamicResource NexoAccentBrush}" VerticalAlignment="Center" />
                               </Grid>
                             </Button>

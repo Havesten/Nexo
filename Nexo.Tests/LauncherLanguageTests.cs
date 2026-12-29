@@ -10,11 +10,15 @@ namespace Nexo.Tests;
 public sealed partial class NexoCoreTests
 {
     [Theory]
-    [InlineData("auto", "en-GB", "en-GB")]
-    [InlineData(null, "fr-CA", "fr-FR")]
+    [InlineData("auto", "en-GB", "en-US")]
+    [InlineData(null, "fr-CA", "zh-CN")]
     [InlineData("AUTO", "de-DE", "zh-CN")]
     [InlineData("zh_TW", "en-US", "zh-TW")]
-    [InlineData("en_gb", "fr-FR", "en-GB")]
+    [InlineData("en_gb", "fr-FR", "en-US")]
+    [InlineData("auto", "zh-HK", "zh-TW")]
+    [InlineData("zh-Hant-MO", "en-US", "zh-TW")]
+    [InlineData("ko_kr", "en-US", "ko-KR")]
+    [InlineData("auto", "ko-KR", "ko-KR")]
     [InlineData("unknown", "ja-JP", "zh-CN")]
     public void LanguageResolvesSystemThenNeutralThenDefault(string? value, string system, string expected)
     {
@@ -65,7 +69,10 @@ public sealed partial class NexoCoreTests
         Assert.Equal("Play", UiText.Build("en-US")["启动"]);
         Assert.Equal("下載遊戲", UiText.Build("zh-TW")["下载游戏"]);
         Assert.Equal("Favorites", UiText.Build("en-US")["收藏"]);
-        Assert.Equal("Favourites", UiText.Build("en-GB")["收藏"]);
+        Assert.Equal("Favorites", UiText.Build("en-GB")["收藏"]);
+        Assert.Equal("즐겨찾기", UiText.Build("ko-KR")["收藏"]);
+        Assert.Equal("スナップショットを保存", UiText.Build("ja-JP")["保存快照"]);
+        Assert.Equal(["zh-CN", "zh-TW", "en-US", "ja-JP", "ko-KR"], LauncherLanguage.Supported.Select(x => x.Code));
     }
 
     [Fact]

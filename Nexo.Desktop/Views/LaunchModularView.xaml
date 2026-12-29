@@ -428,7 +428,7 @@
                         Visibility="{Binding HasImportedReport, Converter={StaticResource BoolToVis}}"
                         Content="{DynamicResource Ui.SaveImportedReport}" Command="{Binding SaveImportedReportCommand}" />
                 <StackPanel Orientation="Horizontal" Margin="0,10,0,0" Visibility="{Binding HasImportedReport, Converter={StaticResource InvBoolToVis}}">
-                  <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="诊断与修复" Command="{Binding DiagnoseGameCommand}" />
+                  <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.DiagnosisRepair}" Command="{Binding DiagnoseGameCommand}" />
                   <Button Style="{StaticResource WinUiPrimaryButton}" Padding="12,5" FontSize="12"
                           Command="{Binding ExportDiagnosticsCommand}" Content="{DynamicResource Ui.ExportDiagnostics}" Margin="0,0,8,0" />
                   <Button Style="{StaticResource WinUiSecondaryButton}" Padding="12,5" FontSize="12"
@@ -704,7 +704,7 @@
                     <Border ctrl:ControlMotion.Reveal="True" Visibility="{Binding CanManageMicrosoftCosmetics, Converter={StaticResource BoolToVis}}"
                             Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="6" Padding="12" Margin="0,10,0,0">
                       <StackPanel>
-                        <TextBlock Text="{Binding MicrosoftCosmeticsStatus}" FontSize="11"
+                        <TextBlock Text="{ui:FormatLabel Path=MicrosoftCosmeticsStatus}" FontSize="11"
                                    Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,0,0,8" />
                         <WrapPanel IsEnabled="{Binding IsMicrosoftCosmeticsBusy, Converter={StaticResource InvBoolConv}}">
                           <ComboBox SelectedIndex="{Binding MicrosoftSkinVariantIndex}" Width="118" Margin="0,0,6,4">
@@ -1104,7 +1104,7 @@
                           <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{DynamicResource Ui.JavaRuntime}" VerticalAlignment="Center" FontSize="12.5" />
-                        <ComboBox Grid.Column="1" ItemsSource="{Binding JavaChoices}" SelectedItem="{Binding VerJavaPath}" />
+                        <ComboBox Grid.Column="1" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding JavaChoices}" SelectedItem="{Binding VerJavaPath}" />
                       </Grid>
                       <Grid Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
@@ -1183,12 +1183,12 @@
                         </ComboBox>
                       </Grid>
                       <WrapPanel Margin="0,0,0,6">
-                        <TextBlock Text="内存预设" VerticalAlignment="Center" Margin="0,0,12,4" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="低配置" Command="{Binding ApplyPerformanceCommand}" CommandParameter="light" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="均衡" Command="{Binding ApplyPerformanceCommand}" CommandParameter="balanced" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="高性能" Command="{Binding ApplyPerformanceCommand}" CommandParameter="fast" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="大整合包" Command="{Binding ApplyPerformanceCommand}" CommandParameter="pack" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="自定义" Command="{Binding ApplyPerformanceCommand}" CommandParameter="custom" />
+                        <TextBlock Text="{DynamicResource Ui.MemoryPreset}" VerticalAlignment="Center" Margin="0,0,12,4" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.LowSpec}" Command="{Binding ApplyPerformanceCommand}" CommandParameter="light" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.BalancedPreset}" Command="{Binding ApplyPerformanceCommand}" CommandParameter="balanced" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.HighPerformance}" Command="{Binding ApplyPerformanceCommand}" CommandParameter="fast" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.LargePack}" Command="{Binding ApplyPerformanceCommand}" CommandParameter="pack" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.VerCommonOptionCustomize}" Command="{Binding ApplyPerformanceCommand}" CommandParameter="custom" />
                       </WrapPanel>
                       <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource MemoryUsageTemplate}" />
                       <Slider Visibility="{Binding IsCustomMemoryMode, Converter={StaticResource BoolToVis}}"
@@ -1305,7 +1305,7 @@
                                    Foreground="{DynamicResource NexoTextSecondaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
                         <TextBlock Text="{Binding InstanceInstallEstimate}" FontSize="11.5" Margin="0,4,0,0"
                                    Foreground="{DynamicResource NexoTextSecondaryBrush}" TextWrapping="Wrap"/>
-                        <TextBlock Text="{Binding InstanceInstallHintText}" FontSize="11.5"
+                        <TextBlock Text="{ui:FormatLabel Path=InstanceInstallHintText}" FontSize="11.5"
                                    Foreground="{DynamicResource NexoAmberBrush}" Margin="0,3,0,0" TextWrapping="Wrap"
                                    Visibility="{Binding InstanceInstallHintText, Converter={StaticResource StrToVis}}" />
                       </StackPanel>
@@ -1411,7 +1411,7 @@
                                                    FontWeight="SemiBold" Foreground="{DynamicResource NexoGreenBrush}" />
                                       </Border>
                                     </StackPanel>
-                                    <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
+                                    <TextBlock Text="{ui:FormatLabel Path=Subtitle}" FontSize="11.5"
                                                Foreground="{DynamicResource NexoTextMutedBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
                                   </StackPanel>
                                   <TextBlock Grid.Column="1" Text="{Binding HeaderStatus}" FontSize="12" VerticalAlignment="Center"
@@ -1502,24 +1502,24 @@
                                             </Border>
                                             <Border Visibility="{Binding IsRecommendedBadge, Converter={StaticResource BoolToVis}}"
                                                     Background="{DynamicResource NexoGreenSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                              <TextBlock Text="{Binding BadgeText}" FontSize="10.5" FontWeight="SemiBold"
+                                              <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5" FontWeight="SemiBold"
                                                          Foreground="{DynamicResource NexoGreenBrush}" />
                                             </Border>
                                             <Border Visibility="{Binding IsStableBadge, Converter={StaticResource BoolToVis}}"
                                                     Background="{DynamicResource NexoAccentSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                              <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                              <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5"
                                                          Foreground="{DynamicResource NexoAccentBrush}" />
                                             </Border>
                                             <Border Visibility="{Binding IsPreviewBadge, Converter={StaticResource BoolToVis}}"
                                                     Background="{DynamicResource NexoAmberSoftBrush}" CornerRadius="4" Padding="6,1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                              <TextBlock Text="{Binding BadgeText}" FontSize="10.5"
+                                              <TextBlock Text="{ui:FormatLabel Path=BadgeText}" FontSize="10.5"
                                                          Foreground="{DynamicResource NexoAmberBrush}" />
                                             </Border>
                                           </StackPanel>
 
                                           <Border Grid.Column="1" Visibility="{Binding HasForgeCompatText, Converter={StaticResource BoolToVis}}"
                                                   Background="{DynamicResource NexoSubtleFillBrush}" CornerRadius="4" Padding="7,1.5" Margin="0,0,10,0" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding ForgeCompatText}" FontSize="10.5"
+                                            <TextBlock Text="{ui:FormatLabel Path=ForgeCompatText}" FontSize="10.5"
                                                        Foreground="{DynamicResource NexoTextSecondaryBrush}" />
                                           </Border>
 
@@ -1528,7 +1528,7 @@
                                                      FontSize="11" FontFamily="{StaticResource NexoMonoFontFamily}"
                                                      Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" Margin="0,0,12,0" />
 
-                                          <TextBlock Grid.Column="3" Text="{Binding ActionLabel}" FontSize="11.5" FontWeight="Medium"
+                                          <TextBlock Grid.Column="3" Text="{ui:FormatLabel Path=ActionLabel}" FontSize="11.5" FontWeight="Medium"
                                                      Foreground="{DynamicResource NexoAccentBrush}" VerticalAlignment="Center" />
                                         </Grid>
                                       </Button>
@@ -1824,16 +1824,16 @@
                     </Border>
                     <TextBlock Text="{DynamicResource Ui.BackUp}" FontSize="12.5" FontWeight="SemiBold" Margin="0,14,0,6" />
                     <WrapPanel Margin="0,0,0,8">
-                      <TextBlock Text="自动备份" VerticalAlignment="Center" Margin="0,0,8,0" />
+                      <TextBlock Text="{DynamicResource Ui.AutoBackup}" VerticalAlignment="Center" Margin="0,0,8,0" />
                       <ComboBox Width="114" SelectedIndex="{Binding SaveFrequency}" Margin="0,0,12,0">
-                        <ComboBoxItem Content="关闭"/><ComboBoxItem Content="退出时"/><ComboBoxItem Content="每天一次"/>
+                        <ComboBoxItem Content="{DynamicResource Ui.Close}"/><ComboBoxItem Content="{DynamicResource Ui.OnExit}"/><ComboBoxItem Content="{DynamicResource Ui.OnceDaily}"/>
                       </ComboBox>
-                      <TextBlock Text="每个存档" VerticalAlignment="Center" />
+                      <TextBlock Text="{DynamicResource Ui.PerWorld}" VerticalAlignment="Center" />
                       <TextBox Width="46" Text="{Binding SaveCopies}" MaxLength="2" Margin="6,0" />
-                      <TextBlock Text="份   总上限" VerticalAlignment="Center" />
+                      <TextBlock Text="{DynamicResource Ui.BackupLimit}" VerticalAlignment="Center" />
                       <TextBox Width="50" Text="{Binding SaveLimit}" MaxLength="3" Margin="6,0" />
                       <TextBlock Text="GB" VerticalAlignment="Center" Margin="0,0,10,0" />
-                      <Button Style="{StaticResource WinUiSecondaryButton}" Content="保存" Command="{Binding SaveBackupPolicyCommand}" />
+                      <Button Style="{StaticResource WinUiSecondaryButton}" Content="{DynamicResource Ui.Save}" Command="{Binding SaveBackupPolicyCommand}" />
                     </WrapPanel>
                     <TextBlock Text="{Binding BackupUsage}" Margin="0,4" />
                     <TextBlock Text="{Binding BackupStatus}" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
@@ -1842,7 +1842,7 @@
                         <DataTemplate>
                           <Button HorizontalAlignment="Left" Style="{StaticResource WinUiSubtleButton}" CommandParameter="{Binding}"
                                   Command="{Binding DataContext.RetryBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}">
-                            <TextBlock Text="{Binding StringFormat=重试备份 · {0}}" />
+                            <TextBlock Text="{ui:FormatLabel RetryBackup}" />
                           </Button>
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -1867,7 +1867,7 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal">
                               <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,4" Margin="0,0,5,0"
                                       Command="{Binding DataContext.VerifyBackupCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                      CommandParameter="{Binding}" Content="校验" />
+                                      CommandParameter="{Binding}" Content="{DynamicResource Ui.VerifyBackup}" />
                               <Button Style="{StaticResource WinUiSecondaryButton}" Padding="10,4" Margin="0,0,5,0"
                                       Command="{Binding DataContext.RestoreSaveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
                                       CommandParameter="{Binding}" Content="{DynamicResource Ui.Restore}" />
@@ -1945,32 +1945,32 @@
                       </WrapPanel>
                     </Grid>
                     <WrapPanel Margin="0,0,0,6" IsEnabled="{Binding CanEditModList}">
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="重新扫描" Command="{Binding MaintainModsCommand}" CommandParameter="refresh" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.RescanMods}" Command="{Binding MaintainModsCommand}" CommandParameter="refresh" />
                         <ComboBox SelectedIndex="{Binding SnapshotSlot}" Width="96" Margin="0,0,6,4">
-                          <ComboBoxItem Content="快照 1"/><ComboBoxItem Content="快照 2"/><ComboBoxItem Content="快照 3"/>
-                          <ComboBoxItem Content="快照 4"/><ComboBoxItem Content="快照 5"/>
+                          <ComboBoxItem Content="{DynamicResource Ui.SnapshotSlot1}"/><ComboBoxItem Content="{DynamicResource Ui.SnapshotSlot2}"/><ComboBoxItem Content="{DynamicResource Ui.SnapshotSlot3}"/>
+                          <ComboBoxItem Content="{DynamicResource Ui.SnapshotSlot4}"/><ComboBoxItem Content="{DynamicResource Ui.SnapshotSlot5}"/>
                         </ComboBox>
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="保存快照" Command="{Binding MaintainModsCommand}" CommandParameter="save" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="恢复快照" Command="{Binding MaintainModsCommand}" CommandParameter="restore" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="回退更新" Command="{Binding MaintainModsCommand}" CommandParameter="undo" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="回退整合包" Command="{Binding MaintainModsCommand}" CommandParameter="pack" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="二分排查" Visibility="{Binding HasTrial, Converter={StaticResource InvBoolToVis}}" Command="{Binding MaintainModsCommand}" CommandParameter="start" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="仍然崩溃" Command="{Binding MaintainModsCommand}" CommandParameter="crash" Visibility="{Binding CanReportTrial, Converter={StaticResource BoolToVis}}" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="运行正常" Command="{Binding MaintainModsCommand}" CommandParameter="pass" Visibility="{Binding CanReportTrial, Converter={StaticResource BoolToVis}}" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="结束并恢复" Command="{Binding MaintainModsCommand}" CommandParameter="end" Visibility="{Binding HasTrial, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.SaveSnapshot}" Command="{Binding MaintainModsCommand}" CommandParameter="save" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.RestoreSnapshot}" Command="{Binding MaintainModsCommand}" CommandParameter="restore" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.UndoUpdate}" Command="{Binding MaintainModsCommand}" CommandParameter="undo" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.UndoPack}" Command="{Binding MaintainModsCommand}" CommandParameter="pack" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.BisectMods}" Visibility="{Binding HasTrial, Converter={StaticResource InvBoolToVis}}" Command="{Binding MaintainModsCommand}" CommandParameter="start" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.StillCrashes}" Command="{Binding MaintainModsCommand}" CommandParameter="crash" Visibility="{Binding CanReportTrial, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.WorksNormally}" Command="{Binding MaintainModsCommand}" CommandParameter="pass" Visibility="{Binding CanReportTrial, Converter={StaticResource BoolToVis}}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Content="{DynamicResource Ui.FinishAndRestore}" Command="{Binding MaintainModsCommand}" CommandParameter="end" Visibility="{Binding HasTrial, Converter={StaticResource BoolToVis}}" />
                     </WrapPanel>
-                    <Expander Header="模组分组与启停方案" Margin="0,0,0,8" IsEnabled="{Binding CanEditModList}">
+                    <Expander Header="{DynamicResource Ui.ModPlans}" Margin="0,0,0,8" IsEnabled="{Binding CanEditModList}">
                       <StackPanel>
                         <WrapPanel Margin="0,6,0,0">
-                        <ComboBox IsEditable="True" Width="148" Margin="0,0,6,4" ItemsSource="{Binding PlanNames}" Text="{Binding PlanName, UpdateSourceTrigger=PropertyChanged}" ToolTip="输入或选择分组名称" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="group" Content="所选存为组" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="enable" Content="启用组" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="disable" Content="停用组" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="save" Content="保存全部状态" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="apply" Content="应用方案" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="remove" Content="删除方案" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="lock" Content="锁定所选版本" />
-                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="unlock" Content="解除锁定" />
+                        <ComboBox IsEditable="True" Width="148" Margin="0,0,6,4" ItemsSource="{Binding PlanNames}" Text="{Binding PlanName, UpdateSourceTrigger=PropertyChanged}" ToolTip="{DynamicResource Ui.PlanNameTip}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="group" Content="{DynamicResource Ui.SaveGroup}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="enable" Content="{DynamicResource Ui.EnableGroup}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="disable" Content="{DynamicResource Ui.DisableGroup}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="save" Content="{DynamicResource Ui.SaveAllStates}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="apply" Content="{DynamicResource Ui.ApplyPlan}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="remove" Content="{DynamicResource Ui.DeletePlan}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="lock" Content="{DynamicResource Ui.LockSelected}" />
+                        <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,4" Command="{Binding ModPlanCommand}" CommandParameter="unlock" Content="{DynamicResource Ui.UnlockSelected}" />
                         </WrapPanel>
                         <TextBlock Text="{Binding LockedList}" TextWrapping="Wrap" Foreground="{DynamicResource NexoTextSecondaryBrush}" />
                       </StackPanel>
@@ -2216,7 +2216,7 @@
                                         CommandParameter="{Binding}" Content="{DynamicResource Ui.OpenWithDefaultApp}" />
                                 <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,0"
                                         Visibility="{Binding DataContext.IsResShader, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
-                                        Click="OpenShaderPanel" Content="配置" />
+                                        Click="OpenShaderPanel" Content="{DynamicResource Ui.ConfigurePack}" />
                                 <Button Style="{StaticResource WinUiSecondaryButton}" Padding="9,4" Margin="0,0,6,0"
                                         Visibility="{Binding DataContext.CanToggleResourceActive, RelativeSource={RelativeSource AncestorType=UserControl}, Converter={StaticResource BoolToVis}}"
                                         Command="{Binding DataContext.ToggleResourceActiveCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
@@ -2435,7 +2435,7 @@
                     <ColumnDefinition Width="Auto" />
                   </Grid.ColumnDefinitions>
                   <TextBlock Text="{DynamicResource Ui.Difficulty}" VerticalAlignment="Center" Margin="0,0,10,0" />
-                  <ComboBox Grid.Column="1" ItemsSource="{Binding SaveDifficultyLabels}" SelectedIndex="{Binding SaveDifficultyDraft}" Margin="0,0,10,0" />
+                  <ComboBox Grid.Column="1" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding SaveDifficultyLabels}" SelectedIndex="{Binding SaveDifficultyDraft}" Margin="0,0,10,0" />
                   <CheckBox Grid.Column="2" IsChecked="{Binding SaveLockDifficultyDraft}"
                             IsEnabled="{Binding IsSelectedSaveHardcore, Converter={StaticResource InvBoolConv}}" Content="{DynamicResource Ui.Lock}" VerticalAlignment="Center" />
                 </Grid>

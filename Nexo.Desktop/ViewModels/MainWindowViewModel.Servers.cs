@@ -16,7 +16,7 @@ public sealed partial class MainWindowViewModel
     public bool ConfirmingServerRemoval => ServerToRemove != null;
     public string ServerRemovalPrompt => ServerToRemove is { } server
         ? $"确定移除「{server.Name}」（{server.Address}）？" : "";
-    public string ServerRefreshLabel => RefreshingServers ? "正在刷新…" : "刷新在线状态";
+    public string ServerRefreshLabel => UiText.Get(RefreshingServers ? "正在刷新…" : "刷新在线状态");
 
     partial void OnRefreshingServersChanged(bool value) => OnPropertyChanged(nameof(ServerRefreshLabel));
     partial void OnServerToRemoveChanged(ServerEntry? value)

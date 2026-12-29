@@ -115,7 +115,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception ex) { ShowToast(ex.Message, true); }
     }
     public bool HasHistoricalLogs => LauncherLogs.Any(file => !file.IsCurrent);
-    public string LogCleanupMessage => $"确认清理 {_logsToClear.Length} 份历史日志？本次启动的日志会保留。";
+    public string LogCleanupMessage => UiText.Text("确认清理 {0} 份历史日志？本次启动的日志会保留。", _logsToClear.Length);
 
     [RelayCommand]
     private async Task RefreshLogsAsync()

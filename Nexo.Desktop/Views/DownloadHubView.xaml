@@ -141,11 +141,11 @@
                               <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                              <TextBlock Text="{Binding Title}" FontSize="14" FontWeight="SemiBold" />
-                              <TextBlock Text="{Binding Subtitle}" FontSize="11.5"
+                              <TextBlock Text="{ui:FormatLabel Path=Title}" FontSize="14" FontWeight="SemiBold" />
+                              <TextBlock Text="{ui:FormatLabel Path=Subtitle}" FontSize="11.5"
                                          Foreground="{DynamicResource NexoTextMutedBrush}" Margin="10,0,0,0" VerticalAlignment="Center" />
                             </StackPanel>
-                            <TextBlock Grid.Column="1" Text="{Binding CountLabel}" FontSize="11.5"
+                            <TextBlock Grid.Column="1" Text="{ui:FormatLabel VersionCount, Path=Versions.Count}" FontSize="11.5"
                                        Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
                             <TextBlock Grid.Column="2" Text="{Binding ExpandGlyph}" FontSize="12"
                                        Foreground="{DynamicResource NexoTextMutedBrush}" VerticalAlignment="Center" />
@@ -176,7 +176,7 @@
                                     <Border Grid.Column="1" Background="{DynamicResource NexoSubtleFillBrush}"
                                             Visibility="{Binding Source, Converter={StaticResource StrToVis}}"
                                             CornerRadius="4" Padding="7,2" VerticalAlignment="Center" Margin="0,0,10,0">
-                                      <TextBlock Text="{Binding Source}" FontSize="10.5"
+                                      <TextBlock Text="{ui:FormatLabel Path=Source}" FontSize="10.5"
                                                  Foreground="{DynamicResource NexoTextSecondaryBrush}" />
                                     </Border>
                                     <TextBlock Grid.Column="2" Text="{DynamicResource Ui.Install}" FontSize="12"
@@ -220,7 +220,7 @@
               <StackPanel Visibility="{Binding IsDlFavorites, Converter={StaticResource BoolToVis}}">
                 <WrapPanel>
                   <ComboBox ItemsSource="{Binding FavoriteFolders}" SelectedItem="{Binding CurrentFavoriteFolder}" DisplayMemberPath="Label" MinWidth="106" MaxWidth="200" Margin="0,0,6,4" />
-                  <ComboBox ItemsSource="{Binding FavoriteCategories}" SelectedItem="{Binding FavoriteCategory}"  MinWidth="106" MaxWidth="200" Margin="0,0,6,4" />
+                  <ComboBox ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding FavoriteCategories}" SelectedItem="{Binding FavoriteCategory}"  MinWidth="106" MaxWidth="200" Margin="0,0,6,4" />
                   <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,4" Padding="10,5" Content="{DynamicResource Ui.EditFavorites}"
                           Command="{Binding ToggleFavoriteManagerCommand}" />
                   <Button Style="{StaticResource WinUiSecondaryButton}" Margin="0,0,6,4" Padding="10,5" Content="{DynamicResource Ui.SelectAll}"
@@ -270,12 +270,12 @@
                 </WrapPanel>
               </StackPanel>
               <WrapPanel Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}">
-                <ComboBox Visibility="{Binding ShowLoaderFilter, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding DownloadLoaderFilters}" SelectedItem="{Binding DownloadLoaderFilter}" MinWidth="118" Margin="0,0,6,4" />
-                <ComboBox Visibility="{Binding IsDlShader, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding ShaderLoaderFilters}" SelectedItem="{Binding ShaderLoaderFilter}" MinWidth="118" Margin="0,0,6,4" />
-                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding DownloadVersionFilters}" SelectedItem="{Binding DownloadVersionFilter}" MinWidth="110" Margin="0,0,6,4" />
-                <ComboBox Visibility="{Binding ShowSourceFilter, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding DownloadSourceFilters}" SelectedItem="{Binding DownloadSourceFilter}" MinWidth="114" Margin="0,0,6,4" />
-                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding DownloadSortFilters}" SelectedItem="{Binding DownloadSortFilter}" MinWidth="108" Margin="0,0,6,4" />
-                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemsSource="{Binding DownloadTagFilters}" SelectedItem="{Binding DownloadTagFilter}" MinWidth="96" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding ShowLoaderFilter, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DownloadLoaderFilters}" SelectedItem="{Binding DownloadLoaderFilter}" MinWidth="118" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding IsDlShader, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding ShaderLoaderFilters}" SelectedItem="{Binding ShaderLoaderFilter}" MinWidth="118" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DownloadVersionFilters}" SelectedItem="{Binding DownloadVersionFilter}" MinWidth="110" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding ShowSourceFilter, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DownloadSourceFilters}" SelectedItem="{Binding DownloadSourceFilter}" MinWidth="114" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DownloadSortFilters}" SelectedItem="{Binding DownloadSortFilter}" MinWidth="108" Margin="0,0,6,4" />
+                <ComboBox Visibility="{Binding ShowOnlineFilters, Converter={StaticResource BoolToVis}}" ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DownloadTagFilters}" SelectedItem="{Binding DownloadTagFilter}" MinWidth="96" Margin="0,0,6,4" />
                 <CheckBox VerticalAlignment="Center" Margin="3,0,10,4" IsChecked="{Binding IncludeWiki}"
                           Visibility="{Binding CanIncludeWiki, Converter={StaticResource BoolToVis}}"
                           Content="{DynamicResource Ui.IncludeWiki}" ToolTip="{DynamicResource Ui.WikiHint}"/>
@@ -434,7 +434,7 @@
               <ColumnDefinition Width="*" />
               <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <ComboBox ItemsSource="{Binding ManualGameVersions}" SelectedItem="{Binding ManualGameVersion}"
+            <ComboBox ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding ManualGameVersions}" SelectedItem="{Binding ManualGameVersion}"
                       Visibility="{Binding ShowManualGamePicker, Converter={StaticResource BoolToVis}}"
                       MinWidth="130" Margin="0,0,10,0" AutomationProperties.Name="{DynamicResource Ui.GameVersion}" />
             <TextBox Grid.Column="1" Text="{Binding ManualKeyword, UpdateSourceTrigger=PropertyChanged}"

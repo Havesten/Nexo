@@ -12,36 +12,35 @@ public static class LauncherLanguage
 
     public static readonly CultureInfo SystemLanguage = CultureInfo.CurrentUICulture;
     public static readonly CultureInfo SystemFormat = CultureInfo.CurrentCulture;
-    public static IReadOnlyList<LanguageOption> Supported { get; } = Array.AsReadOnly<LanguageOption>(
+    public static System.Collections.ObjectModel.ReadOnlyCollection<LanguageOption> Supported { get; } = Array.AsReadOnly<LanguageOption>(
     [
-        new("zh-CN", "简体中文（中国大陆）"),
-        new("zh-TW", "繁體中文（台灣）"),
-        new("en-US", "English (US)"),
-        new("en-GB", "English (United Kingdom)"),
-        new("ja-JP", "日本語（日本）"),
-        new("fr-FR", "Français (France)"),
-        new("es-ES", "Español (España)")
+        new("zh-CN", "简体中文"),
+        new("zh-TW", "繁體中文"),
+        new("en-US", "English"),
+        new("ja-JP", "日本語"),
+        new("ko-KR", "한국어")
     ]);
 
     public static string Normalize(string? value)
     {
         if (string.IsNullOrWhiteSpace(value)) return Auto;
-        var code = value.Trim().Replace('_', '-');
-        if (code.Equals(Auto, StringComparison.OrdinalIgnoreCase)) return Auto;
-        if (code.Equals("zh-Hans", StringComparison.OrdinalIgnoreCase)) return "zh-CN";
-        if (code.Equals("zh-Hant", StringComparison.OrdinalIgnoreCase)) return "zh-TW";
-        return Supported.FirstOrDefault(x => x.Code.Equals(code, StringComparison.OrdinalIgnoreCase))?.Code
-            ?? Supported[0].Code;
+        var parts = value.Trim().Replace('_', '-').ToLowerInvariant().Split('-');
+        return parts[0] switch
+        {
+            Auto => Auto,
+            "zh" when parts.Length > 1 && parts[1] is "hant" or "tw" or "hk" or "mo" or "cht" => "zh-TW",
+            "en" => "en-US",
+            "ja" => "ja-JP",
+            "ko" => "ko-KR",
+            _ => "zh-CN"
+        };
     }
 
     public static LanguageOption Resolve(string? value, CultureInfo? system = null)
     {
         var code = Normalize(value);
-        if (code != Auto) return Supported.First(x => x.Code == code);
-        system ??= SystemLanguage;
-        return Supported.FirstOrDefault(x => x.Code.Equals(system.Name, StringComparison.OrdinalIgnoreCase))
-            ?? Supported.FirstOrDefault(x => x.Code.StartsWith(system.TwoLetterISOLanguageName + "-", StringComparison.OrdinalIgnoreCase))
-            ?? Supported[0];
+        if (code == Auto) code = Normalize((system ?? SystemLanguage).Name);
+        return Supported.FirstOrDefault(x => x.Code == code) ?? Supported[0];
     }
 
     public static string NormalizeFormat(string? value)

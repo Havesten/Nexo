@@ -5,6 +5,7 @@ using System.Windows.Media.Imaging;
 using Color = System.Windows.Media.Color;
 using Pen = System.Windows.Media.Pen;
 using Nexo.Core.Contracts.Instances;
+using Nexo.Core.Minecraft;
 using Nexo.Core.Storage;
 using Image = System.Windows.Controls.Image;
 
@@ -35,7 +36,16 @@ public static class InstanceArtwork
     internal static string Resolve(GameInstance item)
     {
         if (IconIndex(item.Icon) is >= 2 and var index) return Icons[index - 2];
-        return item.ProfileError is not null ? "RedstoneBlock" : "Grass";
+        if (item.ProfileError is not null) return "RedstoneBlock";
+        if (InstanceCatalog.IsAprilFools(item.GameVersion, item.ReleasedAt, item.VersionKind)) return "GoldBlock";
+        return InstanceCatalog.LoaderOrder(item) switch
+        {
+            0 or 2 => "Fabric", 1 => "Quilt", 3 => "NeoForge", 4 => "Anvil", 5 => "Cleanroom",
+            6 => "LabyMod", 7 => "GrassPath", 8 => "Egg",
+            _ when item.VersionKind == "snapshot" => "CommandBlock",
+            _ when item.VersionKind is "old_beta" or "old_alpha" => "CobbleStone",
+            _ => "Grass"
+        };
     }
 
     private static string? CustomFile(GameInstance item) => item.Icon switch
@@ -73,35 +83,16 @@ public static class InstanceArtwork
         using (var draw = canvas.Open())
         {
             draw.DrawRoundedRectangle(Brush(background), null, new Rect(0, 0, 32, 32), 7, 7);
-            if (key.Equals("Grass", StringComparison.OrdinalIgnoreCase))
+            var line = new Pen(Brush(foreground), 1.65)
             {
-                DrawGrassBlock(draw);
-            }
-            else
-            {
-                var line = new Pen(Brush(foreground), 1.65)
-                {
-                    StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round
-                };
-                draw.DrawGeometry(null, line, Geometry.Parse(path));
-            }
+                StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round, LineJoin = PenLineJoin.Round
+            };
+            draw.DrawGeometry(null, line, Geometry.Parse(path));
         }
         icon = new DrawingImage(canvas);
         icon.Freeze();
         BuiltIn.Add(key, icon);
         return icon;
-    }
-
-    private static void DrawGrassBlock(DrawingContext draw)
-    {
-        draw.DrawGeometry(Brush(0x9B633C), null, Geometry.Parse("M4,10 L16,16 16,29 4,23 Z"));
-        draw.DrawGeometry(Brush(0x73472D), null, Geometry.Parse("M16,16 L28,10 28,23 16,29 Z"));
-        draw.DrawGeometry(Brush(0x4F8D34), null, Geometry.Parse("M4,10 L16,16 16,21 12,19 12,21 8,19 8,16 4,14 Z"));
-        draw.DrawGeometry(Brush(0x346628), null, Geometry.Parse("M16,16 L28,10 28,15 24,17 24,15 20,17 20,19 16,21 Z"));
-        draw.DrawGeometry(Brush(0x81B94A), null, Geometry.Parse("M4,10 L16,4 28,10 16,16 Z"));
-        draw.DrawGeometry(Brush(0xA2CF64), null, Geometry.Parse("M9,9 L13,7 17,9 13,11 Z M17,12 L21,10 23,11 19,13 Z"));
-        draw.DrawGeometry(Brush(0xBB8353), null, Geometry.Parse("M6,19 L9,20.5 9,22.5 6,21 Z M11,23 L14,24.5 14,26.5 11,25 Z"));
-        draw.DrawGeometry(Brush(0x925C3B), null, Geometry.Parse("M18,24 L21,22.5 21,24.5 18,26 Z M23,20 L26,18.5 26,20.5 23,22 Z"));
     }
 
     private static SolidColorBrush Brush(int rgb) =>

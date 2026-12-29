@@ -22,6 +22,7 @@ public sealed partial class MainWindowViewModel
 {
     // ==================== PCL 1:1 Grouped Game Version Catalog ====================
     private ResourceSearchItem[] _versionIndex = [];
+    private ImmutableArray<GameVersionManifestItem> _versionManifest = [];
     private int _gameCatalogRequest;
     public ObservableCollection<GameVersionGroup> GameVersionGroups { get; } = [];
     [ObservableProperty]
@@ -80,7 +81,7 @@ public sealed partial class MainWindowViewModel
 
     public bool CanGoPrevDownloadPage => DownloadPageNumber > 1 && !IsSearchingDownloads;
     public bool CanGoNextDownloadPage => _hasNextDownloadPage && !IsSearchingDownloads && DownloadCategory != "Favorites";
-    public string DownloadPageLabel => $"第 {DownloadPageNumber} 页";
+    public string DownloadPageLabel => UiText.Text("第 {0} 页", DownloadPageNumber);
 
     // ==================== PCL 1:1 Instance Note, Permanent Delete & Jar-in-Jar ====================
     [ObservableProperty] private string _instanceNoteInput = "";
@@ -90,12 +91,12 @@ public sealed partial class MainWindowViewModel
 
     // ==================== PCL 1:1 Mod Management Parity Helpers ====================
     [ObservableProperty] private string _modSortMode = "name";
-    public string ModSortButtonLabel => ModSortMode switch
+    public string ModSortButtonLabel => UiText.Get(ModSortMode switch
     {
         "time" => "排序：修改时间",
         "state" => "排序：启用状态",
         _ => "排序：名称"
-    };
+    });
 
     public bool ShowVanillaNoModLoaderBanner => SelectedInstance is { SupportsMods: false };
 
@@ -122,6 +123,7 @@ public sealed partial class MainWindowViewModel
                 ? await _downloads.RefreshGameVersionsAsync()
                 : await _downloads.GetGameVersionsAsync(includeSnapshots: true);
             if (request != _gameCatalogRequest) return;
+            _versionManifest = manifest;
             RebuildGameVersionGroups(manifest);
             _ = RunPageTaskAsync(() => RecordGameVersionNoticesAsync(manifest));
             ApplyGameVersionSearchFilter();
@@ -146,8 +148,9 @@ public sealed partial class MainWindowViewModel
             v.Id,
             $"Minecraft {v.Id}",
             label,
-            v.ReleaseTime == DateTimeOffset.MinValue ? "离线版本列表" :
-                $"发布于 {v.ReleaseTime.ToLocalTime():yyyy-MM-dd}" + (v.IsUnlisted ? "（UVMC 特供下载）" : ""),
+            v.ReleaseTime == DateTimeOffset.MinValue ? UiText.Get("离线版本列表") :
+                UiText.Text("发布于 {0}", v.ReleaseTime.ToLocalTime().ToString("yyyy-MM-dd")) +
+                (v.IsUnlisted ? UiText.Get("（UVMC 特供下载）") : ""),
             v.Id,
             "gamecore",
             0,
@@ -351,13 +354,13 @@ public sealed partial class MainWindowViewModel
                 LaunchCompatibility.ValidatePath(path);
                 if (GameInstallWorkspace.IsReserved(path))
                 {
-                    GameInstallNameError = $"版本「{name}」正在安装或修改，请稍后重试。";
+                    GameInstallNameError = UiText.Text("版本「{0}」正在安装或修改，请稍后重试。", name);
                     return;
                 }
                 if (Directory.Exists(path) || File.Exists(path) || _instanceCache.Any(instance =>
                         string.Equals(Path.TrimEndingDirectorySeparator(instance.Directory), path, StringComparison.OrdinalIgnoreCase)))
                 {
-                    GameInstallNameError = $"版本「{name}」已存在于当前游戏目录，请修改名称。";
+                    GameInstallNameError = UiText.Text("版本「{0}」已存在于当前游戏目录，请修改名称。", name);
                     return;
                 }
             }

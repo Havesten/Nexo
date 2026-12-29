@@ -11,8 +11,13 @@ public sealed partial class NexoCoreTests
     [Fact]
     public void EmbeddedAndLocalLaunchTipsAreReadAsPlainTextAndPreferShortLines()
     {
-        foreach (var language in new[] { "zh-CN", "zh-TW", "en-US", "es-ES" })
-            Assert.InRange(Desktop.ViewModels.MainWindowViewModel.GetLaunchTip(language, _tempRoot).Length, 1, 49);
+        foreach (var language in LauncherLanguage.Supported)
+        {
+            var tip = Desktop.ViewModels.MainWindowViewModel.GetLaunchTip(language.Code, _tempRoot);
+            Assert.InRange(tip.Length, 1, 49);
+            if (language.Code == "ko-KR") Assert.Matches("[가-힣]", tip);
+            if (language.Code == "ja-JP") Assert.Matches("[ぁ-んァ-ン]", tip);
+        }
         var path = Path.Combine(_tempRoot, "hints.txt");
         File.WriteAllLines(path, ["  ", new string('A', 50), "   <Tip> & 123   "]);
         Assert.Equal("<Tip> & 123", Desktop.ViewModels.MainWindowViewModel.GetLaunchTip("zh-CN", _tempRoot));

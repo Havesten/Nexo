@@ -16,7 +16,7 @@ public sealed partial class MainWindowViewModel
     [ObservableProperty] private int _saveCopies = 5;
     [ObservableProperty] private int _saveLimit = 10;
     [ObservableProperty] private string _backupStatus = "";
-    public string BackupUsage => $"{SaveBackups.Count} 份备份 · {SaveBackups.Sum(b => b.SizeBytes) / 1048576d:0.##} MB";
+    public string BackupUsage => UiText.Text("{0} 份备份 · {1:0.##} MB", SaveBackups.Count, SaveBackups.Sum(b => b.SizeBytes) / 1048576d);
 
     [RelayCommand]
     private async Task VerifyBackupAsync(SaveBackupEntry backup)

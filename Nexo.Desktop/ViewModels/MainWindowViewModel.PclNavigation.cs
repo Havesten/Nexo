@@ -76,7 +76,7 @@ public sealed partial class MainWindowViewModel
 
 
     public string SelectedInstanceSubtitle => SelectedInstance is null
-        ? "请选择或下载版本"
+        ? UiText.Get("请选择或下载版本")
         : SelectedInstance.Name;
 
     public string SelectedAccountSubtitle => UiText.Get(CanManageMicrosoftCosmetics ? "微软正版" : "未登录");

@@ -10,6 +10,8 @@ namespace Nexo.Desktop;
 /// <summary>Reformat a bound value when either the value or the display culture changes.</summary>
 public sealed class FormatLabelExtension(string key) : MarkupExtension, IMultiValueConverter
 {
+    public FormatLabelExtension() : this("") { }
+
     internal sealed class Notification : INotifyPropertyChanged
     {
         public int Revision { get; private set; }
@@ -38,6 +40,7 @@ public sealed class FormatLabelExtension(string key) : MarkupExtension, IMultiVa
     public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture)
     {
         var value = values[0] == DependencyProperty.UnsetValue ? null : values[0];
+        if (key.Length == 0) return value is string label ? UiText.Get(label) : "";
         if (Fallback && value is not null) return value;
         return System.Windows.Application.Current?.TryFindResource("Ui." + key) is not string pattern
             ? "" : Fallback ? pattern : string.Format(UiText.Format, pattern, value);

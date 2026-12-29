@@ -72,10 +72,10 @@ public sealed partial class MainWindowViewModel
     public bool HasSelectedLocalUpdates => _selectedLocalFiles.Any(f => f.HasUpdate);
     public bool HasInactiveDataPacks => IsSaveDatapacksOpen && _selectedLocalFiles.Any(f => !f.IsActive);
     public bool HasActiveDataPacks => IsSaveDatapacksOpen && _selectedLocalFiles.Any(f => f.IsActive);
-    public string LocalFileSelectionLabel => $"已选 {_selectedLocalFiles.Length} 项";
-    public string LocalFileCountLabel => $"共 {_allResources.Count} 项" +
-        (_allResources.Any(x => x.HasUpdate) ? $"，{_allResources.Count(x => x.HasUpdate)} 项可更新" : "");
-    public string ResourceEmptyLabel => _allResources.Count > 0 ? "没有符合筛选条件的文件" :
+    public string LocalFileSelectionLabel => UiText.Text("已选 {0} 项", _selectedLocalFiles.Length);
+    public string LocalFileCountLabel => UiText.Text("共 {0} 项", _allResources.Count) +
+        (_allResources.Any(x => x.HasUpdate) ? UiText.Text("，{0} 项可更新", _allResources.Count(x => x.HasUpdate)) : "");
+    public string ResourceEmptyLabel => UiText.Get(_allResources.Count > 0 ? "没有符合筛选条件的文件" :
         CurrentResourceLocation()?.Kind switch
         {
             InstanceResourceKind.DataPack => "该存档还没有数据包",
@@ -83,7 +83,7 @@ public sealed partial class MainWindowViewModel
             InstanceResourceKind.ResourcePack => "暂无资源包，可导入本地文件或前往下载",
             InstanceResourceKind.Schematic => "暂无投影，可导入 .litematic、.schem、.schematic 或 .nbt 文件",
             _ => "暂无游戏截图"
-        };
+        });
 
     private ResourceLocation? CurrentResourceLocation()
     {

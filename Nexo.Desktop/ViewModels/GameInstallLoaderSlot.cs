@@ -162,8 +162,8 @@ public sealed partial class GameInstallLoaderSlot : ObservableObject
     public bool ShowEmptyState => IsLoaded && !IsLoading && !HasFailed && Versions.Count == 0;
     public bool ShowVersionList => IsLoaded && !IsLoading && !HasFailed && Versions.Count > 0;
     public string EmptyStateText => _rawOptions.Count == 0
-        ? "当前 Minecraft 版本暂无可用构建"
-        : "没有匹配当前筛选条件的版本";
+        ? UiText.Get("当前 Minecraft 版本暂无可用构建")
+        : UiText.Get("没有匹配当前筛选条件的版本");
 
     public GameInstallLoaderVersionChoice? RecommendedChoice =>
         Versions.FirstOrDefault(x => x.IsRecommended)
@@ -174,31 +174,39 @@ public sealed partial class GameInstallLoaderSlot : ObservableObject
         !IsBlocked && !IsLoading && IsLoaded && !HasFailed && !HasSelection && RecommendedChoice is not null;
 
     public string QuickSelectLabel => RecommendedChoice is { } rec
-        ? $"选推荐 ({rec.DisplayVersion})"
-        : "选推荐";
+        ? UiText.Text("选推荐 ({0})", rec.DisplayVersion)
+        : UiText.Get("选推荐");
 
     public string FilterSummaryLabel => _rawOptions.Count == Versions.Count
-        ? $"共 {Versions.Count} 个版本"
-        : $"显示 {Versions.Count} / {_rawOptions.Count}";
+        ? UiText.Text("共 {0} 个版本", Versions.Count)
+        : UiText.Text("显示 {0} / {1}", Versions.Count, _rawOptions.Count);
 
     public string HeaderStatus => HasSelection
-        ? $"已选 {SelectedDisplayVersion ?? SelectedVersion}"
+        ? UiText.Text("已选 {0}", SelectedDisplayVersion ?? SelectedVersion)
         : IsBlocked
             ? ConflictReason!
             : HasFailed
-                ? "获取失败（点击重试）"
+                ? UiText.Get("获取失败（点击重试）")
                 : HasInstalledVersion
                     ? (IsLoading
-                        ? $"已安装 {InstalledVersion}，正在刷新…"
-                        : (IsLoaded && Versions.Count > 0 ? $"已安装 {InstalledVersion}（共 {Versions.Count} 个可切换）" : $"已安装 {InstalledVersion}"))
+                        ? UiText.Text("已安装 {0}，正在刷新…", InstalledVersion)
+                        : (IsLoaded && Versions.Count > 0 ? UiText.Text("已安装 {0}（共 {1} 个可切换）", InstalledVersion, Versions.Count) : UiText.Text("已安装 {0}", InstalledVersion)))
                     : IsLoading
-                        ? "正在获取版本列表…"
+                        ? UiText.Get("正在获取版本列表…")
                         : IsLoaded
                             ? (Versions.Count > 0
-                                ? $"可添加（{Versions.Count} 个版本）"
-                                : (CompatibleCount > 0 ? "没有匹配筛选条件的版本"
-                                    : _rawOptions.Count > 0 ? "当前组合下无兼容版本" : "无可用版本"))
-                            : StatusHint;
+                                ? UiText.Text("可添加（{0} 个版本）", Versions.Count)
+                                : (CompatibleCount > 0 ? UiText.Get("没有匹配筛选条件的版本")
+                                    : _rawOptions.Count > 0 ? UiText.Get("当前组合下无兼容版本") : UiText.Get("无可用版本")))
+                            : UiText.Get(StatusHint);
+
+    internal void RefreshLanguage()
+    {
+        OnPropertyChanged(nameof(EmptyStateText));
+        OnPropertyChanged(nameof(QuickSelectLabel));
+        OnPropertyChanged(nameof(FilterSummaryLabel));
+        OnPropertyChanged(nameof(HeaderStatus));
+    }
 
     public IReadOnlyList<LoaderVersionOption> RawOptions => _rawOptions;
 

@@ -305,7 +305,7 @@ public sealed partial class MainWindowViewModel
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
         try
         {
-            var code = language.StartsWith("zh", StringComparison.OrdinalIgnoreCase) ? "zh-CN" : "en-US";
+            var code = Core.Configuration.LauncherLanguage.Resolve(language).Code;
             return RandomLine(Tips.GetOrAdd(code, key =>
                 EmbeddedCatalog.Read(typeof(MainWindowViewModel).Assembly, key + ".txt", Read)));
         }

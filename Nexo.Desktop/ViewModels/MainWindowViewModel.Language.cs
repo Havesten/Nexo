@@ -21,7 +21,18 @@ public sealed partial class MainWindowViewModel
         _updatingLanguage = true;
         try
         {
+            var previousLanguage = UiText.LanguageCode;
             UiText.Apply(settings.Language, settings.FormatCulture);
+            if (previousLanguage != UiText.LanguageCode && !_versionManifest.IsDefaultOrEmpty)
+            {
+                var expanded = GameVersionGroups.ToDictionary(group => group.Key, group => group.IsExpanded);
+                RebuildGameVersionGroups(_versionManifest);
+                foreach (var group in GameVersionGroups)
+                    if (expanded.TryGetValue(group.Key, out var state)) group.IsExpanded = state;
+                ApplyGameVersionSearchFilter();
+                if (IsGameInstallPageOpen && _versionIndex.FirstOrDefault(item => item.Id == GameInstallTargetVersion) is { } target)
+                    GameInstallTargetReleaseDate = target.Description;
+            }
             UiLanguageOptions =
             [
                 new(LauncherLanguage.Auto, UiText.Text("跟随系统（{0}）", LauncherLanguage.Resolve(null).DisplayName)),
@@ -46,6 +57,9 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged(nameof(SubpageTitle));
             OnPropertyChanged(nameof(InstancePaneToggleText));
             foreach (var section in VersionSections) section.UpdateLanguage();
+            foreach (var slot in GameInstallLoaders) slot.RefreshLanguage();
+            foreach (var slot in InstanceInstallLoaders) slot.RefreshLanguage();
+            OnPropertyChanged(nameof(InstanceInstallActionLabel));
             OnPropertyChanged(nameof(SelectedInstanceFavoriteLabel));
             OnPropertyChanged(nameof(SelectedResourceFavoriteLabel));
             OnPropertyChanged(nameof(EmptyVersionTitle));
@@ -64,6 +78,17 @@ public sealed partial class MainWindowViewModel
             OnPropertyChanged(nameof(CustomBackgroundLabel));
             OnPropertyChanged(nameof(AnimationRateLabel));
             OnPropertyChanged(nameof(GameLogLimitLabel));
+            OnPropertyChanged(nameof(SelectedInstanceSubtitle));
+            OnPropertyChanged(nameof(SelectedModsBatchLabel));
+            OnPropertyChanged(nameof(DownloadPageLabel));
+            OnPropertyChanged(nameof(DownloadBandwidthLimitLabel));
+            OnPropertyChanged(nameof(ModSortButtonLabel));
+            OnPropertyChanged(nameof(LocalFileSelectionLabel));
+            OnPropertyChanged(nameof(LocalFileCountLabel));
+            OnPropertyChanged(nameof(ResourceEmptyLabel));
+            OnPropertyChanged(nameof(BackupUsage));
+            OnPropertyChanged(nameof(ServerRefreshLabel));
+            OnPropertyChanged(nameof(LaunchCountText));
             UpdateLaunchButton();
             foreach (var task in DownloadTasks) task.RefreshLabels();
             RefreshDownloadSummary();

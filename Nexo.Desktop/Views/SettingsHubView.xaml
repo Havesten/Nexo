@@ -1,4 +1,5 @@
-<UserControl xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
+<UserControl xmlns:ui="clr-namespace:Nexo.Desktop"
+             xmlns:dialogs="clr-namespace:Nexo.Desktop.Views"
              x:Class="Nexo.Desktop.Views.SettingsHubView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
@@ -888,12 +889,12 @@
                     <Border DockPanel.Dock="Right" Style="{StaticResource WinUiSegmentContainer}">
                       <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsGradient}"
-                                Command="{Binding SetSurfaceCommand}" CommandParameter="gradient" Content="渐变" />
+                                Command="{Binding SetSurfaceCommand}" CommandParameter="gradient" Content="{DynamicResource Ui.GradientScheme}" />
                         <Button Style="{StaticResource WinUiSegmentItem}" Tag="{Binding IsMonochrome}"
-                                Command="{Binding SetSurfaceCommand}" CommandParameter="mono" Content="黑白" />
+                                Command="{Binding SetSurfaceCommand}" CommandParameter="mono" Content="{DynamicResource Ui.MonoScheme}" />
                       </StackPanel>
                     </Border>
-                    <TextBlock Text="界面配色" FontSize="13" VerticalAlignment="Center" />
+                    <TextBlock Text="{DynamicResource Ui.ColorScheme}" FontSize="13" VerticalAlignment="Center" />
                   </DockPanel>
 
                   <Grid Margin="0,0,0,14">
@@ -1214,7 +1215,7 @@
                       <ColumnDefinition Width="130" />
                       <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="搜索和下载代理" ToolTip="仅用于搜索和下载资源。微软登录始终直连。" VerticalAlignment="Center" FontSize="12.5" />
+                    <TextBlock Text="{DynamicResource Ui.SearchProxy}" ToolTip="{DynamicResource Ui.OpenProxyScope}" VerticalAlignment="Center" FontSize="12.5" />
                     <ComboBox Grid.Column="1" SelectedIndex="{Binding GlobalProxyModeIndex}">
                       <ComboBoxItem Content="{DynamicResource Ui.SystemProxy}" />
                       <ComboBoxItem Content="{DynamicResource Ui.DirectConnection}" />
@@ -1432,7 +1433,7 @@
                       <ColumnDefinition Width="*" />
                       <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
-                    <TextBlock Text="{Binding MigrationStatusLabel}" FontSize="12" Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{ui:FormatLabel Path=MigrationStatusLabel}" FontSize="12" Foreground="{DynamicResource NexoTextSecondaryBrush}" VerticalAlignment="Center" />
                     <Button Grid.Column="1" Style="{StaticResource WinUiSecondaryButton}"
                             Command="{Binding RunLegacyMigrationCommand}" Content="{DynamicResource Ui.LinkOldGameFolders}" />
                   </Grid>
@@ -1450,8 +1451,8 @@
               <Border Style="{StaticResource WinUiCard}" Padding="18">
                 <StackPanel>
                   <DockPanel Margin="0,0,0,10">
-                    <Button DockPanel.Dock="Right" Content="采集性能数据" Command="{Binding InspectPerformanceCommand}" Style="{StaticResource WinUiSecondaryButton}" />
-                    <TextBlock Text="性能诊断与启动历史" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" />
+                    <Button DockPanel.Dock="Right" Content="{DynamicResource Ui.CollectPerformance}" Command="{Binding InspectPerformanceCommand}" Style="{StaticResource WinUiSecondaryButton}" />
+                    <TextBlock Text="{DynamicResource Ui.PerformanceHistory}" FontWeight="SemiBold" FontSize="14.5" VerticalAlignment="Center" />
                   </DockPanel>
                   <StackPanel Visibility="{Binding PerformanceSummary, Converter={StaticResource StrToVis}}">
                     <TextBlock Text="{Binding PerformanceSummary}" TextWrapping="Wrap" Margin="0,0,0,8" />

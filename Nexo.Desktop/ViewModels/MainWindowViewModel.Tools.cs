@@ -20,7 +20,7 @@ public sealed partial class MainWindowViewModel
     private string _lastAchievement = "";
     private byte[]? _achievementBytes;
     [ObservableProperty] private bool _showLaunchCountDialog;
-    public string LaunchCountText => _toolState is null ? "正在读取启动记录…" : $"已启动 {_toolState.LaunchCount} 次";
+    public string LaunchCountText => _toolState is null ? UiText.Get("正在读取启动记录…") : UiText.Text("已启动 {0} 次", _toolState.LaunchCount);
     [ObservableProperty] private bool _showShortcutOptions;
     [ObservableProperty] private string _toolDownloadUrl = "";
     [ObservableProperty] private string _toolDownloadFolder = "";

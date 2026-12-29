@@ -71,9 +71,9 @@
             <DockPanel Margin="6,5" ToolTip="{Binding Item.Name}">
               <ComboBox DockPanel.Dock="Right" Margin="10,0,0,0" MinWidth="136" SelectedIndex="{Binding Choice,Mode=TwoWay}"
                         Visibility="{Binding VersionConflict,Converter={StaticResource BoolToVis}}">
-                <ComboBoxItem Content="保留本地版本" />
-                <ComboBoxItem Content="使用整合包版本" />
-                <ComboBoxItem Content="禁用旧版本" />
+                <ComboBoxItem Content="{DynamicResource Ui.KeepLocalVersion}" />
+                <ComboBoxItem Content="{DynamicResource Ui.UsePackVersion}" />
+                <ComboBoxItem Content="{DynamicResource Ui.DisableOldVersion}" />
               </ComboBox>
               <CheckBox Content="{DynamicResource Ui.PackKeepSingle}" DockPanel.Dock="Right" VerticalAlignment="Center"
                         Visibility="{Binding KeepFile,Converter={StaticResource BoolToVis}}" IsChecked="{Binding Keep,Mode=TwoWay}" Margin="12,0,0,0"/>

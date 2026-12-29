@@ -1,3 +1,4 @@
+using System.IO;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Markup;
@@ -34,12 +35,15 @@ internal static class UiText
 
     internal static Dictionary<string, string> Build(string code, ResourceDictionary? resources = null)
     {
-        var index = code switch { "zh-TW" => 1, "en-US" => 2, "en-GB" => 3, "ja-JP" => 4, "fr-FR" => 5, "es-ES" => 6, _ => 0 };
+        // Strings.json columns follow LauncherLanguage.Supported in display order.
+        var language = LauncherLanguage.Resolve(code);
+        var index = LauncherLanguage.Supported.IndexOf(language);
         var translations = new Dictionary<string, string>(Catalog.Value.Count, StringComparer.Ordinal);
         foreach (var (key, row) in Catalog.Value)
         {
-            var label = index < row.Length && row[index].Length != 0 ? row[index] :
-                index == 3 ? row[2] : row[0];
+            if (row.Length != LauncherLanguage.Supported.Count || string.IsNullOrWhiteSpace(row[index]))
+                throw new InvalidDataException($"Incomplete translation: {key} ({language.Code})");
+            var label = row[index];
             translations.Add(row[0], label);
             if (resources is not null) resources.Add("Ui." + key, label);
         }

@@ -182,11 +182,11 @@
 
           <!-- PCL 1:1 Resource Detail File Version Filters (MC Version / Loader / Channel) -->
           <WrapPanel Visibility="{Binding HasAnyRawDownloadFiles, Converter={StaticResource BoolToVis}}" Margin="0,0,0,8">
-            <ComboBox ItemsSource="{Binding DetailFileMcVersions}" SelectedItem="{Binding DetailFileMcVersionFilter}"
+            <ComboBox ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DetailFileMcVersions}" SelectedItem="{Binding DetailFileMcVersionFilter}"
                       MinWidth="112" Margin="0,0,6,4" />
-            <ComboBox ItemsSource="{Binding DetailFileLoaders}" SelectedItem="{Binding DetailFileLoaderFilter}"
+            <ComboBox ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DetailFileLoaders}" SelectedItem="{Binding DetailFileLoaderFilter}"
                       MinWidth="112" Margin="0,0,6,4" />
-            <ComboBox ItemsSource="{Binding DetailFileChannels}" SelectedItem="{Binding DetailFileChannelFilter}"
+            <ComboBox ItemTemplate="{StaticResource LocalizedFilterTemplate}" ItemsSource="{Binding DetailFileChannels}" SelectedItem="{Binding DetailFileChannelFilter}"
                       MinWidth="104" Margin="0,0,6,4" />
             <Button Style="{StaticResource WinUiSubtleButton}" Padding="8,4" FontSize="11.5" Margin="0,0,0,4"
                     Command="{Binding ResetDetailFileFiltersCommand}" Content="{DynamicResource Ui.ResetFilters2}" />
@@ -197,7 +197,7 @@
                      Foreground="{DynamicResource NexoTextMutedBrush}" />
 
           <StackPanel Visibility="{Binding IsNoDownloadFiles, Converter={StaticResource BoolToVis}}" HorizontalAlignment="Center" Margin="0,12">
-            <TextBlock Text="{Binding DownloadFilesEmptyHint}" FontSize="12" Foreground="{DynamicResource NexoTextMutedBrush}" />
+            <TextBlock Text="{ui:FormatLabel Path=DownloadFilesEmptyHint}" FontSize="12" Foreground="{DynamicResource NexoTextMutedBrush}" />
             <Button Style="{StaticResource WinUiSubtleButton}" Content="{DynamicResource Ui.Retry2}" HorizontalAlignment="Center"
                     Margin="0,6,0,0" Command="{Binding ReloadResourceFilesCommand}" />
           </StackPanel>

@@ -31,7 +31,7 @@
     <InternalsVisibleTo Include="Nexo.Tests" />
     <Resource Include="Assets\nexo-icon.png" />
     <Resource Include="Assets\nexo.ico" />
-    <NexoText Include="Localization\Strings.json;Localization\Hints\zh-CN.txt;Localization\Hints\en-US.txt" />
+    <NexoText Include="Localization\Strings.json;Localization\Hints\*.txt" />
   </ItemGroup>
 
   <ItemGroup>

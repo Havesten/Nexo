@@ -50,7 +50,10 @@ public static class ResourceArtwork
 
     internal static string Fallback(object row) => row switch
     {
-        ResourceSearchItem { Loader: "gamecore" } => "Grass",
+        ResourceSearchItem { Loader: "gamecore" } version => version.Source switch
+        {
+            "快照版" or "最新快照版" => "CommandBlock", "远古版" => "CobbleStone", "愚人节版" => "GoldBlock", _ => "Grass"
+        },
         ManualDownloadItem file => LoaderIcon(file.Type, file.Channel.Contains("快照")),
         GameInstallLoaderSlot slot => LoaderIcon(slot.Type, false),
         ResourceSearchItem { Loader: "shader" } or InstanceResourceEntry { Kind: InstanceResourceKind.ShaderPack } => "RedstoneLampOn",
